@@ -78,6 +78,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (claimed) queryClient.invalidateQueries({ queryKey: ["assessments"] });
     });
 
+    // A password-reset link must stay on the new-password page.
+    if (arrivedFromRecoveryLink) {
+      safeRemove(POST_AUTH_KEY);
+      return;
+    }
     const wantsRedirect = safeGet(POST_AUTH_KEY) || (arrivedFromAuthLink && !linkRedirectUsed.current);
     if (wantsRedirect) {
       safeRemove(POST_AUTH_KEY);

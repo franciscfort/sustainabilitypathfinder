@@ -29,6 +29,13 @@
       "when": 1798537056913,
       "tag": "0003_accounts_profiles_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798537486698,
+      "tag": "0004_assessments_insert_owner_check",
+      "breakpoints": true
     }
   ]
 }

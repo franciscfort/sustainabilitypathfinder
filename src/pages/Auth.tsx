@@ -78,6 +78,7 @@ export default function Auth() {
       if (error) throw error;
       toast.success("Welcome back!");
     } catch (err: any) {
+      try { localStorage.removeItem(POST_AUTH_KEY); } catch { /* storage blocked */ }
       const msg = String(err?.message ?? "");
       if (/invalid login credentials/i.test(msg)) setError("That email and password don't match. Please try again.");
       else if (/not confirmed/i.test(msg)) setError("Please confirm your email first. Check your inbox for our message.");
