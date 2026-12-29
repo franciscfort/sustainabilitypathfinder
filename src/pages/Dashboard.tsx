@@ -7,8 +7,13 @@ import { Target, BookmarkCheck, Trash2 } from "lucide-react";
 import { getSaved, useSavedListener, toggleSaved } from "@/lib/savedItems";
 import { careerPathsV2, getCertById, getResourceById, getSkillBySlug } from "@/data/platform";
 import { getRecentAssessments, SavedAssessment } from "@/lib/assessmentStorage";
+import { useAuth } from "@/hooks/useAuth";
+import { AccountDashboard } from "@/components/dashboard/AccountDashboard";
+import { SaveResultsCard } from "@/components/SaveResultsCard";
+import { toFitScore } from "@/lib/accountData";
 
 export default function Dashboard() {
+  const { user, loading: authLoading } = useAuth();
   const [saved, setSaved] = useState(getSaved());
   const [assessment, setAssessment] = useState<SavedAssessment | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,11 +35,16 @@ export default function Dashboard() {
       <section className="max-w-6xl mx-auto px-4 py-12 space-y-10">
         <header>
           <h1 className="text-3xl md:text-4xl font-bold mb-2">Your Dashboard</h1>
-          <p className="text-muted-foreground">Everything you've saved and the path that matched your assessment.</p>
+          <p className="text-muted-foreground">
+            {user ? "Your matches, your roadmap and your progress, all in one place." : "Everything you've saved and the path that matched your assessment."}
+          </p>
         </header>
 
-        {/* Assessment match */}
-        <Card>
+        {user && <AccountDashboard />}
+        {!user && !authLoading && <SaveResultsCard />}
+
+        {/* Assessment match on this device (signed-out visitors) */}
+        {!user && !authLoading && <Card>
           <CardContent className="p-6">
             <h2 className="font-semibold mb-3">Your latest assessment match</h2>
             {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
@@ -54,7 +64,7 @@ export default function Dashboard() {
                       <div className="text-2xl">{v2?.icon ?? m.career?.icon ?? "🌱"}</div>
                       <div className="flex-1">
                         <div className="font-medium">{m.career?.title ?? v2?.name}</div>
-                        <div className="text-xs text-muted-foreground">Match score: {Math.round(m.score)}</div>
+                        <div className="text-xs text-muted-foreground">Fit score: {toFitScore(m.score)} / 100</div>
                       </div>
                       {v2 && <Link to={`/careers/${v2.slug}`}><Button size="sm" variant="outline">View roadmap</Button></Link>}
                     </div>
@@ -63,7 +73,7 @@ export default function Dashboard() {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card>}
 
         {/* Tracked skills */}
         <SavedSection title="Skills you're tracking" emptyMessage="Pick a skill from the Skills Library to start tracking it." icon={<Target className="w-5 h-5" />}>

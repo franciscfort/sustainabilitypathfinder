@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { Leaf, Menu, X, Instagram, Coffee } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LegalLinks } from "@/components/LegalLinks";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useProfile";
 
 const nav = [
   { to: "/", label: "Home", end: true },
@@ -20,6 +22,8 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
+  const { user, loading, signOut } = useAuth();
+  const { data: isAdmin } = useIsAdmin();
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -50,6 +54,22 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
+          <div className="flex items-center gap-1">
+            {!loading && !user && (
+              <Link to="/auth" className="px-3 py-2 rounded-md text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 whitespace-nowrap">
+                Sign in
+              </Link>
+            )}
+            {user && isAdmin && (
+              <Link to="/admin" className="hidden sm:inline px-3 py-2 rounded-md text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-muted">
+                Admin
+              </Link>
+            )}
+            {user && (
+              <button onClick={signOut} className="px-3 py-2 rounded-md text-sm font-medium border border-border text-foreground/80 hover:bg-muted whitespace-nowrap">
+                Sign out
+              </button>
+            )}
           <button
             className="lg:hidden p-2 rounded-md hover:bg-muted"
             onClick={() => setOpen((v) => !v)}
@@ -57,6 +77,7 @@ export function AppShell() {
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+          </div>
         </div>
         {open && (
           <div className="lg:hidden border-t border-border bg-background">

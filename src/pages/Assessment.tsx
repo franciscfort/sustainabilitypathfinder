@@ -49,6 +49,7 @@ export default function Assessment() {
         onRestart={() => setResults(null)}
         shareId={shareId}
         assessmentId={assessmentId}
+        showSaveCard
       />
     </>
   );

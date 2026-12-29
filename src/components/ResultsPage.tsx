@@ -11,15 +11,18 @@ import { RatingDialog } from "@/components/RatingDialog";
 import { EmailCaptureDialog } from "@/components/EmailCaptureDialog";
 import { getSessionId } from "@/lib/assessmentStorage";
 import { Link } from "react-router-dom";
+import { SaveResultsCard } from "@/components/SaveResultsCard";
 
 interface ResultsPageProps {
   results: AssessmentResult;
   onRestart: () => void;
   shareId?: string | null;
   assessmentId?: string | null;
+  /** Show the "Save your results" card (only on a person's own fresh results). */
+  showSaveCard?: boolean;
 }
 
-export function ResultsPage({ results, onRestart, shareId, assessmentId }: ResultsPageProps) {
+export function ResultsPage({ results, onRestart, shareId, assessmentId, showSaveCard = false }: ResultsPageProps) {
   const { topCareers, recommendedSkills, recommendedLevel, suggestedNextAction, learningRoadmap } = results;
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -74,6 +77,7 @@ export function ResultsPage({ results, onRestart, shareId, assessmentId }: Resul
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-12 space-y-12">
+        {showSaveCard && <SaveResultsCard />}
         {/* Career Paths Section */}
         <section className="animate-slide-up">
           <div className="flex items-center gap-3 mb-6">

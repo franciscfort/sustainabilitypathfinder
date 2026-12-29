@@ -19,6 +19,11 @@ import SharedResults from "./pages/SharedResults";
 import Reach from "./pages/Reach";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
+import Auth from "./pages/Auth";
+import ResetPassword from "./pages/ResetPassword";
+import Onboarding from "./pages/Onboarding";
+import Admin from "./pages/Admin";
+import { AuthProvider } from "@/hooks/useAuth";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MiniFooter } from "@/components/LegalLinks";
 
@@ -30,6 +35,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <AuthProvider>
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/" element={<Index />} />
@@ -45,11 +51,16 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/reach" element={<Reach />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
           <Route path="/results/:shareId" element={<><SharedResults /><MiniFooter /></>} />
           <Route path="*" element={<><NotFound /><MiniFooter /></>} />
         </Routes>
         <CookieBanner />
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

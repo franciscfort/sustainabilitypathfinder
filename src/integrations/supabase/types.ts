@@ -44,6 +44,7 @@ export type Database = {
       }
       assessments: {
         Row: {
+          answers: Json | null
           career_matches: NonNullable<Json>
           career_stage: string | null
           country: string | null
@@ -55,13 +56,19 @@ export type Database = {
           id: string
           passion_areas: string[]
           personality_answers: NonNullable<Json>
+          personality_traits: string[] | null
           recommended_skills: NonNullable<Json>
           session_id: string | null
           share_id: string | null
+          skills_have: string[] | null
+          skills_missing: string[] | null
+          taken_at: string
+          top_matches: Json | null
           user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          answers?: Json | null
           career_matches: NonNullable<Json>
           career_stage?: string | null
           country?: string | null
@@ -73,12 +80,18 @@ export type Database = {
           id?: string
           passion_areas: string[]
           personality_answers: NonNullable<Json>
+          personality_traits?: string[] | null
           recommended_skills: NonNullable<Json>
           session_id?: string | null
           share_id?: string | null
+          skills_have?: string[] | null
+          skills_missing?: string[] | null
+          taken_at?: string
+          top_matches?: Json | null
           user_id?: string | null
         }
         Update: {
+          answers?: Json | null
           career_matches?: NonNullable<Json>
           career_stage?: string | null
           country?: string | null
@@ -90,9 +103,14 @@ export type Database = {
           id?: string
           passion_areas?: string[]
           personality_answers?: NonNullable<Json>
+          personality_traits?: string[] | null
           recommended_skills?: NonNullable<Json>
           session_id?: string | null
           share_id?: string | null
+          skills_have?: string[] | null
+          skills_missing?: string[] | null
+          taken_at?: string
+          top_matches?: Json | null
           user_id?: string | null
         }
         Relationships: []
@@ -139,6 +157,155 @@ export type Database = {
           },
         ]
       }
+      outcomes: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          type: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          career_stage: string | null
+          consent_research: boolean
+          country: string | null
+          created_at: string
+          education_level: string | null
+          full_name: string | null
+          gender: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          career_stage?: string | null
+          consent_research?: boolean
+          country?: string | null
+          created_at?: string
+          education_level?: string | null
+          full_name?: string | null
+          gender?: string | null
+          user_id: string
+        }
+        Update: {
+          career_stage?: string | null
+          consent_research?: boolean
+          country?: string | null
+          created_at?: string
+          education_level?: string | null
+          full_name?: string | null
+          gender?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      roadmap_tasks: {
+        Row: {
+          created_at: string
+          done: boolean
+          done_at: string | null
+          id: string
+          path: string
+          phase: number
+          title: string
+          type: string
+          url: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          path: string
+          phase: number
+          title: string
+          type: string
+          url?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          path?: string
+          phase?: number
+          title?: string
+          type?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      skill_progress: {
+        Row: {
+          id: string
+          path: string
+          skill: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          path: string
+          skill: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          id?: string
+          path?: string
+          skill?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -153,8 +320,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_assessment: {
+        Args: { _assessment_id: string; _session_id: string }
+        Returns: boolean
+      }
       create_assessment: {
         Args: {
+          _answers?: Json
           _career_matches: Json
           _career_stage?: string
           _country?: string
@@ -164,14 +336,18 @@ export type Database = {
           _gender?: string
           _passion_areas: string[]
           _personality_answers: Json
+          _personality_traits?: string[]
           _recommended_skills: Json
           _session_id: string
+          _skills_missing?: string[]
+          _top_matches?: Json
         }
         Returns: {
           id: string
           share_id: string
         }[]
       }
+      get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_assessment_by_share_id: {
         Args: { _share_id: string }
         Returns: {
@@ -216,9 +392,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -345,6 +528,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

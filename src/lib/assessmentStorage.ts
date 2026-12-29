@@ -3,6 +3,7 @@ import { AssessmentAnswers, AssessmentResult, CareerMatch, SkillRecommendation }
 import { Json } from "@/integrations/supabase/types";
 import { assessmentAnswersSchema, checkClientRateLimit } from "./validation";
 import { detectCountry } from "./geo";
+import { PENDING_ASSESSMENT_KEY, buildTopMatches, strongTraits } from "./accountData";
 
 /**
  * Generate or retrieve a stable anonymous session ID.
@@ -64,6 +65,10 @@ export async function saveAssessment(
       _career_stage: answers.careerStage ?? null,
       _experience_level: answers.experienceLevel ?? null,
       _current_goal: answers.currentGoal ?? null,
+      _answers: validAnswers as unknown as Json,
+      _top_matches: buildTopMatches(results.topCareers) as unknown as Json,
+      _skills_missing: results.recommendedSkills.map((s) => s.skill),
+      _personality_traits: strongTraits(validAnswers.personality as Record<string, number>),
     });
 
 
@@ -76,6 +81,15 @@ export async function saveAssessment(
     }
 
     const row = Array.isArray(data) ? data[0] : data;
+
+    // Taken without an account: remember it so it can be attached if the person signs up next.
+    if (row?.id) {
+      const { data: auth } = await supabase.auth.getSession();
+      try {
+        if (auth.session) localStorage.removeItem(PENDING_ASSESSMENT_KEY);
+        else localStorage.setItem(PENDING_ASSESSMENT_KEY, row.id);
+      } catch { /* storage blocked */ }
+    }
     return { id: row?.id ?? null, shareId: row?.share_id ?? null, error: null };
   } catch (err) {
     console.error("Error saving assessment:", err);
