@@ -1,95 +1,80 @@
-# Sustainability Career Pathfinder 2.0 — Build Plan
+# User accounts, saved results and a working dashboard
 
-Transform the current single-page assessment app into a full career development platform with multi-page navigation, rich content libraries, and a personal dashboard.
+The assessment questions and the matching logic stay exactly as they are. The assessment stays free and open without an account.
 
-## Scope
+## What people will experience
 
-This is a large build. To keep it shippable in one pass, I'll deliver a complete v1 skeleton with real content for the structure to be useful immediately, then iterate on depth (more certifications, more resources, admin analytics) in follow-ups.
+1. **Take the assessment as today.** No account needed.
+2. **New card on the results page:** "Save your results and get your personal roadmap" with a **Create account** button. The existing PDF, rating and toolkit buttons stay.
+3. **Sign up or sign in** at a new `/auth` page with email + password or Google. A "Forgot password" link leads to a `/reset-password` page.
+4. **Results follow them.** The results they just saw are attached to the new account automatically, including when they confirm their email later or sign up with Google.
+5. **Onboarding (once, right after sign-up):** full name, country, education level and career stage (required), gender (optional, with "Prefer not to say"), and the checkbox "I agree that my anonymised answers can be used in Pathfinder research reports." (unticked by default).
+6. **Then `/dashboard`.** Every sign-in lands there (via onboarding if it is not finished).
 
-## Information Architecture
+## The new dashboard (signed in)
 
-```text
-/                       Home (landing + hero CTA)
-/assessment             Existing assessment flow
-/results                Assessment results + "View My Roadmap" CTA
-/results/:shareId       Shared results
-/careers                Career Path Explorer (searchable grid of 12 paths)
-/careers/:slug          Career Roadmap page (overview, skills, tools, certs, projects, 90-day plan, related)
-/skills                 Skills Library (browse by category)
-/skills/:slug           Skill detail (what, why, careers using it, resources)
-/certifications        Certifications Hub (filterable directory)
-/resources              Learning Resources Hub (courses, books, podcasts, communities…)
-/roadmaps               Career Roadmaps index (visual roadmap.sh-style cards)
-/dashboard              Personalized dashboard (assessment matches, saved items, skill tracker)
-/reach                  (existing) country reach map
-/about                  About page
-```
+- **Your matches:** top paths from the latest saved assessment with a 0-100 fit score and the reasons, plus earlier assessments by date.
+- **Skills tracker:** per path, each skill marked Have / Building / Missing, changeable with one click.
+- **30 / 60 / 90 day roadmap:** tasks (course, certification, project, networking) with links and a tick box; progress shown per phase. First tasks are filled in from the existing roadmap content of the top matched path, and people can add their own.
+- **Outcomes log:** record a course completed, certification, interview, internship, job or freelance gig with a note and date.
+- **Saved items:** the current bookmarks section stays as it is.
+- **Account:** edit profile, change research consent, sign out.
 
-Top navigation bar with these sections, mobile-friendly hamburger drawer on small screens. Footer with secondary links.
+Signed-out visitors to `/dashboard` keep today's view (latest match on this device and bookmarks) with the "Save your results" card on top.
 
-## Data model (content, not DB)
+The header shows **Sign in** when signed out and the account menu when signed in.
 
-All career/skills/cert/resource content lives in typed TS modules under `src/data/`:
-- `careerPaths2.ts` — 12 pathways with the full schema below
-- `skills.ts` — skills library (categorized, cross-referenced to careers)
-- `certifications.ts` — directory with filters metadata
-- `resources.ts` — courses, articles, books, podcasts, communities, fellowships
+## Admin (site owner)
 
-Each `CareerPath` includes: slug, name, tagline, overview (what/why/demand/growth), jobTitles {entry, mid, senior}, skills {beginner, intermediate, advanced} each split soft/technical, tools[], certifications {beginner, intermediate, advanced}, projects[], roadmap {days1to30, days31to60, days61to90}, related[].
+- An admin role, kept in its own roles table (never on the profile).
+- A private `/admin` page, visible only to the admin, showing totals only: accounts, completed onboarding, research consents, assessments by country / career stage / gender / top path, task completion rate, outcomes by type. No individual rows.
+- After this is built, you create your own account, tell me which email it is, and I mark that account as admin. Nobody can make themselves admin from the app.
 
-## Personal dashboard (no auth)
+## Build order
 
-Uses the existing anonymous session UUID in `localStorage`. Saved items (bookmarked careers, skills, certs, resources, tracked skills) persist to `localStorage` under `pathfinder:saved:v1`. Assessment match is fetched via existing `getRecentAssessments` RPC. No new DB tables required for v1.
+1. Turn on email + password and Google sign-in.
+2. Database changes (below).
+3. Sign-in, sign-up, password reset and Google button; session handling for the whole app.
+4. "Save your results" card and attaching results to the account.
+5. Onboarding page and the route guard that sends unfinished accounts there.
+6. Dashboard sections: matches, skills tracker, roadmap, outcomes, account.
+7. Admin totals page.
+8. Tests for the rules: results attach only to the person who took them, 0-100 score conversion, onboarding required fields.
+9. Check the whole flow in the running app (assessment, sign-up, onboarding, dashboard, sign-out, sign-in).
 
-Future-ready: schema is structured so we can later mirror saved items into Supabase if accounts are added.
+## Technical details
 
-## Admin analytics
+**One point that differs from the request:** an `assessments` table already exists (3,900+ rows) with different column names and an unused `user_id` column. Renaming or replacing it would break the live site, so it is extended rather than recreated:
 
-Data is already captured (gender, career_stage, experience_level, current_goal, recommended career via `career_matches`, recommended skills). For v1, I'll add aggregation RPCs (`get_career_path_stats`, `get_goal_stats`, `get_stage_stats`, `get_skill_demand_stats`) and a `/admin/analytics` page gated by a simple shared-secret entered once and stored in localStorage (lightweight, since the app is anonymous). This is acknowledged as not true auth — if you want real admin auth, we'll layer it in next.
+- `assessments` (existing, kept): add `taken_at`, `answers` (json), `top_matches` (json: path name, fit score 0-100, reasons), `skills_have`, `skills_missing`, `personality_traits` (arrays). Old columns and old rows stay. The fit score is the existing match score scaled to 0-100 for storage and display; ranking is unchanged.
+- `create_assessment` gains optional parameters for the new fields (old calls from the published site keep working) and records `user_id` when the person is already signed in.
+- New `claim_assessment(assessment_id, session_id)` function: attaches an anonymous assessment to the signed-in user only when the browser's session ID matches the one that created it and it has no owner yet. The pending assessment ID is kept in the browser so it survives email confirmation and the Google redirect.
 
-## Design
+**New tables** (all with row level security, `TO authenticated`, own rows only for read, insert, update, delete; indexed on `user_id`):
 
-- Edtech feel inspired by Coursera / roadmap.sh: clean cards, generous whitespace, clear hierarchy, sustainability palette (forest green, warm sand, teal — already in design system).
-- Reuse existing tokens in `index.css` / `tailwind.config.ts`. No purple gradients, no generic AI look.
-- Cards with subtle shadows, rounded-xl, hover lift. Roadmap pages use a vertical phased timeline. Skills/certs use filter chips + grid.
-- Mobile-first; nav collapses to drawer; all grids responsive.
+- `profiles`: `user_id` (primary key, references auth users), `full_name`, `country`, `gender` (nullable), `education_level`, `career_stage` (student, early_career, career_switcher, mid_career, senior), `consent_research` (default false), `created_at`. A trigger creates the row at sign-up (name pre-filled from Google when available); onboarding counts as finished when the required fields are filled.
+- `skill_progress`: `user_id`, `path`, `skill`, `status` (have, building, missing), `updated_at`; unique per user + path + skill.
+- `roadmap_tasks`: `id`, `user_id`, `path`, `phase` (30, 60, 90), `title`, `type` (course, certification, project, networking), `url`, `done`, `done_at`.
+- `outcomes`: `id`, `user_id`, `type` (course_completed, certification, interview, internship, job, freelance_gig), `note`, `date`.
+- `user_roles` + `app_role` enum + `has_role()` helper for the admin role.
 
-## Assessment integration
+**Assessments access:** signed-in users can read only rows where `user_id` is theirs; anonymous visitors still have no direct read (share links and the existing functions keep working). Inserts still go through the rate-limited function.
 
-Keep the existing 7-step assessment unchanged. After completion, the results page gets a prominent new CTA `🚀 View My Career Roadmap` that deep-links to `/careers/:slug` for the #1 match. Recommended skills become "Add to my skill tracker" chips that save to the dashboard.
+**Admin totals:** one `get_admin_stats()` function that checks the admin role on the server and returns counts only.
 
-## Files to create
+**Sign-in:** Google through the managed Lovable Cloud sign-in; email confirmation stays on (confirmation emails use the already configured sender). Redirect back to the site root, then on to `/dashboard`.
 
-- `src/components/layout/AppHeader.tsx`, `AppFooter.tsx`, `AppShell.tsx`
-- `src/data/careerPaths2.ts`, `skills.ts`, `certifications.ts`, `resources.ts`
-- `src/pages/Careers.tsx`, `CareerDetail.tsx`, `Skills.tsx`, `SkillDetail.tsx`, `Certifications.tsx`, `Resources.tsx`, `Roadmaps.tsx`, `Dashboard.tsx`, `About.tsx`, `AdminAnalytics.tsx`
-- `src/lib/savedItems.ts` (localStorage helpers)
-- `src/lib/analytics.ts` (client wrappers for new RPCs)
+**Unchanged:** `careerMatcher.ts`, the assessment questions, share links, email-gated PDF, ratings, Reach page, the monthly 5-year retention job.
 
-## Files to edit
+**Project notes to update:** the saved rule "identity is only a browser ID" becomes "browser ID for anonymous visitors, accounts for saved results", and own-row policies are allowed on the new account tables.
 
-- `src/App.tsx` — add routes + shell
-- `src/pages/Index.tsx` — move into shell, refresh landing with platform pitch
-- `src/components/ResultsPage.tsx` — add "View My Career Roadmap" CTA + skill-tracker chips
+## Needs your attention
 
-## Migration
+- **Privacy Policy:** it currently lists accounts only for the Sprint. Pathfinder accounts, profile data, progress tracking and the research consent should be added. I can draft the wording for your approval as a follow-up.
+- **Retention:** the 5-year deletion currently covers assessments and email captures only. Tell me how long account data should be kept.
 
-Add aggregation RPCs only. No schema changes to existing tables.
+## Optional ideas
 
-## Out of scope for v1 (call out)
-
-- Real user accounts (dashboard stays localStorage-based)
-- Admin auth beyond a shared secret
-- Full breadth of every certification / resource — I'll seed a credible starter set per category and we expand iteratively
-- Per-career hand-curated copy edits beyond the structured content I generate
-
-## Acceptance
-
-- All nav routes resolve, no 404s
-- 12 career detail pages render with full structured content
-- Skills, Certifications, Resources pages filterable
-- Dashboard shows last assessment + saved items
-- Existing assessment + share flow still works end-to-end
-- Mobile nav works; lighthouse-ish SEO basics on each page (title, description, canonical, H1)
-
-Approve to start with the migration (analytics RPCs) and then the code build.
+- Move bookmarks from the device into the account so they follow people across devices.
+- "Delete my account and data" button on the dashboard.
+- Sign in with Lovable as a third option.
