@@ -23,6 +23,7 @@ export type Database = {
           rating: number
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           country?: string | null
@@ -43,7 +44,7 @@ export type Database = {
       }
       assessments: {
         Row: {
-          career_matches: Json
+          career_matches: NonNullable<Json>
           career_stage: string | null
           country: string | null
           created_at: string
@@ -53,14 +54,15 @@ export type Database = {
           gender: string | null
           id: string
           passion_areas: string[]
-          personality_answers: Json
-          recommended_skills: Json
+          personality_answers: NonNullable<Json>
+          recommended_skills: NonNullable<Json>
           session_id: string | null
           share_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          career_matches: Json
+          career_matches: NonNullable<Json>
           career_stage?: string | null
           country?: string | null
           created_at?: string
@@ -70,14 +72,14 @@ export type Database = {
           gender?: string | null
           id?: string
           passion_areas: string[]
-          personality_answers: Json
-          recommended_skills: Json
+          personality_answers: NonNullable<Json>
+          recommended_skills: NonNullable<Json>
           session_id?: string | null
           share_id?: string | null
           user_id?: string | null
         }
         Update: {
-          career_matches?: Json
+          career_matches?: NonNullable<Json>
           career_stage?: string | null
           country?: string | null
           created_at?: string
@@ -87,8 +89,8 @@ export type Database = {
           gender?: string | null
           id?: string
           passion_areas?: string[]
-          personality_answers?: Json
-          recommended_skills?: Json
+          personality_answers?: NonNullable<Json>
+          recommended_skills?: NonNullable<Json>
           session_id?: string | null
           share_id?: string | null
           user_id?: string | null
@@ -106,6 +108,7 @@ export type Database = {
           marketing_consent_at: string | null
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assessment_id?: string | null
           country?: string | null
@@ -183,7 +186,7 @@ export type Database = {
         }[]
       }
       get_country_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           count: number
           country: string
@@ -209,7 +212,10 @@ export type Database = {
           recommended_skills: Json
         }[]
       }
-      get_total_assessments: { Args: never; Returns: number }
+      get_total_assessments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
