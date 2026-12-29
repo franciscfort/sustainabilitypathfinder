@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Session, User } from "@supabase/supabase-js";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { AuthContext, type AuthContextValue } from "@/hooks/authContext";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,15 +12,6 @@ const initialUrl = typeof window !== "undefined" ? window.location.hash + window
 const arrivedFromRecoveryLink = /type=recovery/.test(initialUrl);
 const arrivedFromAuthLink = /access_token=|[?&#]code=/.test(initialUrl) && !arrivedFromRecoveryLink;
 export const cameFromRecoveryLink = () => arrivedFromRecoveryLink;
-
-interface AuthContextValue {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  signOut: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function safeGet(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
