@@ -23,7 +23,7 @@ export function SkillsTracker({ path }: { path: string }) {
 
   const update = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: SkillStatus }) => {
-      const { error } = await supabase.from("skill_progress").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+      const { error } = await supabase.from("skill_progress").update({ status }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
