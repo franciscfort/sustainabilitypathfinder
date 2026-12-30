@@ -6,7 +6,7 @@ const GATEWAY_URL = 'https://connector-gateway.lovable.dev/resend'
 const SITE_URL = 'https://sustainabilitypathfinder.com'
 const SPRINT_URL = 'https://scpportfolioprojects.com/'
 // Must be an address on a domain verified in the connected Resend account.
-const FROM = 'Sustainability Career Pathfinder <hello@sustainabilitypathfinder.com>'
+const FROM = 'Sustainability Career Pathfinder <hello@mail.sustainabilitypathfinder.com>'
 
 export type NudgeKind = 'welcome' | 'first_skill' | 'starter_project' | 'progress_check' | 'sprint_invite' | 'reengage'
 
