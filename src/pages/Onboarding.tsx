@@ -27,7 +27,7 @@ export default function Onboarding() {
   const [stage, setStage] = useState("");
   const [gender, setGender] = useState("");
   const [consent, setConsent] = useState(false);
-  const [nudges, setNudges] = useState(true);
+  const [nudges, setNudges] = useState(false);
   const [error, setError] = useState("");
   const [prefilled, setPrefilled] = useState(false);
 
@@ -39,7 +39,7 @@ export default function Onboarding() {
     setStage(profile?.career_stage ?? "");
     setGender(profile?.gender ?? "");
     setConsent(Boolean(profile?.consent_research));
-    setNudges(profile ? Boolean(profile.email_nudges) : true);
+    setNudges(Boolean(profile?.email_nudges));
     setPrefilled(true);
   }, [profile, profileLoading, user, prefilled]);
 
@@ -149,7 +149,7 @@ export default function Onboarding() {
               <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
                 <Checkbox id="ob-nudges" checked={nudges} onCheckedChange={(v) => setNudges(v === true)} className="mt-0.5" />
                 <Label htmlFor="ob-nudges" className="text-sm font-normal leading-snug">
-                  Email me career tips, progress reminders and Portfolio Sprint invitations. You can unsubscribe any time.
+                  Send me career tips and Sprint updates by email
                 </Label>
               </div>
 

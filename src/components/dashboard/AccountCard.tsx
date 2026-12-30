@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { UserRound } from "lucide-react";
@@ -6,6 +6,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
@@ -39,6 +43,22 @@ export function AccountCard() {
       if (value) supabase.functions.invoke("send-welcome-email").catch(() => undefined);
     },
     onError: () => toast.error("We couldn't save that change. Please try again."),
+  });
+
+  const navigate = useNavigate();
+  const remove = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.functions.invoke("delete-account", { body: { confirm: true } });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      // The account no longer exists, so only this browser's sign-in needs clearing.
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      queryClient.clear();
+      toast.success("Your account and data have been deleted.");
+      navigate("/", { replace: true });
+    },
+    onError: () => toast.error("We couldn't delete your account. Please try again."),
   });
 
   const stage = profileCareerStages.find((s) => s.value === profile?.career_stage)?.label;
@@ -80,8 +100,37 @@ export function AccountCard() {
             onCheckedChange={(v) => nudges.mutate(v)}
           />
           <Label htmlFor="email-nudges" className="text-sm font-normal leading-snug">
-            Email me career tips, progress reminders and Portfolio Sprint invitations. You can turn this off any time.
+            Send me career tips and Sprint updates by email. You can turn this off any time.
           </Label>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border pt-4">
+          <p className="text-sm text-muted-foreground">
+            Deleting your account removes your profile, saved results, skills, roadmap and wins for good.
+          </p>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="outline" className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={remove.isPending}>
+                {remove.isPending ? "Deleting…" : "Delete my account and data"}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete your account and data?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This removes your profile, saved assessments, skill progress, roadmap and wins, and stops all emails. It cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep my account</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => remove.mutate()}
+                >
+                  Yes, delete everything
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </CardContent></Card>
     </div>

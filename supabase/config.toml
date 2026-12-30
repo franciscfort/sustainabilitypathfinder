@@ -7,3 +7,7 @@ project_id = "cvtyuomlvrjqpqcwubxf"
     verify_jwt = false
   [functions.send-welcome-email]
     verify_jwt = false
+  [functions.delete-account]
+    verify_jwt = false
+  [functions.purge-inactive-accounts]
+    verify_jwt = false

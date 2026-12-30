@@ -64,6 +64,13 @@
       "when": 1798665132816,
       "tag": "0008_email_nudges_on_by_default",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798667637308,
+      "tag": "0009_email_opt_in_and_account_deletion",
+      "breakpoints": true
     }
   ]
 }

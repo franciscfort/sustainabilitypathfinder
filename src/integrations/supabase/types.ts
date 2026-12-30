@@ -489,6 +489,7 @@ export type Database = {
           share_id: string
         }[]
       }
+      delete_account_data: { Args: { _user_id: string }; Returns: undefined }
       get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_assessment_by_share_id: {
         Args: { _share_id: string }
@@ -518,6 +519,12 @@ export type Database = {
           full_name: string
           kind: string
           unsubscribe_token: string
+          user_id: string
+        }[]
+      }
+      get_inactive_account_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
           user_id: string
         }[]
       }
