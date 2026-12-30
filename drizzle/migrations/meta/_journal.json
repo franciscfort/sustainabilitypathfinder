@@ -50,6 +50,20 @@
       "when": 1798664388372,
       "tag": "0006_dashboard_content_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798665110704,
+      "tag": "0007_email_nudges",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798665132816,
+      "tag": "0008_email_nudges_on_by_default",
+      "breakpoints": true
     }
   ]
 }

@@ -1,17 +1,18 @@
-import { lazy, useEffect, useRef } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Download, Linkedin } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import { useActivityDates, useAssessments, useOutcomes, useRoadmapTasks, useSkillProgress, type AssessmentRow } from "@/hooks/useDashboardData";
+import { useActivityDates, useAssessments, useDashResources, useOutcomes, useRoadmapTasks, useSkillProgress, type AssessmentRow } from "@/hooks/useDashboardData";
 import type { CareerMatch } from "@/lib/careerMatcher";
-import { buildSeedSkills, buildTopMatches, isOnboardingComplete, strongTraits, type TopMatch } from "@/lib/accountData";
-import { buildWhyMatched, countActiveDays, progressPercent } from "@/lib/dashboardInsights";
+import { buildSeedSkills, buildTopMatches, isOnboardingComplete, skillLabel, strongTraits, type TopMatch } from "@/lib/accountData";
+import { buildWhyMatched, countActiveDays, linkedInShareUrl, needsRetakeReminder, pickResources, progressPercent } from "@/lib/dashboardInsights";
 import { cn } from "@/lib/utils";
 import { LazySection } from "./LazySection";
 
@@ -21,6 +22,7 @@ const RoadmapBoard = lazy(() => import("./RoadmapBoard").then((m) => ({ default:
 const NextStepCard = lazy(() => import("./FocusExtras").then((m) => ({ default: m.NextStepCard })));
 const RecommendedResources = lazy(() => import("./FocusExtras").then((m) => ({ default: m.RecommendedResources })));
 const OutcomesLog = lazy(() => import("./OutcomesLog").then((m) => ({ default: m.OutcomesLog })));
+const CompareCard = lazy(() => import("./CompareCard").then((m) => ({ default: m.CompareCard })));
 const AccountCard = lazy(() => import("./AccountCard").then((m) => ({ default: m.AccountCard })));
 
 function matchesOf(row: AssessmentRow): TopMatch[] {
@@ -46,6 +48,9 @@ export function AccountDashboard() {
   const { data: tasks } = useRoadmapTasks(focusPath);
   const { data: outcomes } = useOutcomes();
   const { data: activity } = useActivityDates();
+  const { data: resources } = useDashResources(focusPath);
+  const [reportBusy, setReportBusy] = useState(false);
+  const previous = assessments?.[1];
 
   const setFocus = useMutation({
     mutationFn: async (pathId: string) => {
@@ -79,6 +84,15 @@ export function AccountDashboard() {
     })();
   }, [user, focusPath, latest, queryClient]);
 
+  // Remember that the person was here (at most twice a day), so "we miss you" emails only go to people who are away.
+  const lastSeen = profile?.last_seen_at;
+  useEffect(() => {
+    if (!user || !lastSeen) return;
+    if (Date.now() - new Date(lastSeen).getTime() < 12 * 60 * 60 * 1000) return;
+    supabase.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("user_id", user.id)
+      .then(({ error }) => { if (!error) queryClient.invalidateQueries({ queryKey: ["profile", user.id] }); });
+  }, [user, lastSeen, queryClient]);
+
   if (!profileLoading && !isOnboardingComplete(profile)) return <Navigate to="/onboarding" replace />;
 
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
@@ -89,6 +103,30 @@ export function AccountDashboard() {
         passions: latest.passion_areas ?? [],
       }
     : { traits: [], skills: [], passions: [] };
+
+  const downloadReport = async () => {
+    if (!latest || !focus || reportBusy) return;
+    setReportBusy(true);
+    try {
+      const { buildReportPdf, downloadBlob } = await import("@/lib/reportPdf");
+      const status = (wanted: string) => (skills ?? []).filter((s) => s.status === wanted).map((s) => skillLabel(s.skill));
+      const blob = await buildReportPdf({
+        name: profile?.full_name?.trim() ?? "",
+        reportDate: new Date(),
+        assessmentDate: new Date(latest.created_at),
+        matches: matches.map((m) => ({ path: m.path, fitScore: m.fitScore, why: buildWhyMatched(m.pathId, inputs, m.reasons) })),
+        focusPath: focus.path,
+        skills: { have: status("have"), building: status("building"), missing: status("missing") },
+        tasks: (tasks ?? []).map((t) => ({ phase: t.phase, title: t.title, done: t.done })),
+        resources: pickResources(resources ?? [], focus.pathId, profile?.career_stage),
+      });
+      downloadBlob(blob, "my-sustainability-career-report.pdf");
+    } catch {
+      toast.error("We couldn't create your report. Please try again.");
+    } finally {
+      setReportBusy(false);
+    }
+  };
 
   const daysActive = countActiveDays([
     ...(assessments ?? []).map((a) => a.created_at),
@@ -113,8 +151,29 @@ export function AccountDashboard() {
             {focus && <> · Focus path: <span className="font-bold text-foreground">{focus.path}</span></>}
           </p>
         </div>
-        <Link to="/assessment" className="self-start md:self-auto"><Button variant="outline" className={pillButton}>Retake assessment</Button></Link>
+        <div className="flex flex-wrap gap-2 self-start md:self-auto md:justify-end">
+          <Link to="/assessment"><Button variant="outline" className={pillButton}>Retake assessment</Button></Link>
+          {latest && focus && (
+            <Button className="rounded-full font-bold" disabled={reportBusy || !skills || !tasks || !resources} onClick={downloadReport}>
+              <Download className="w-4 h-4" />{reportBusy ? "Preparing…" : "Download my report"}
+            </Button>
+          )}
+          {matches[0] && (
+            <Button asChild variant="outline" className={pillButton}>
+              <a href={linkedInShareUrl(matches[0].path)} target="_blank" rel="noopener noreferrer"><Linkedin className="w-4 h-4" />Share on LinkedIn</a>
+            </Button>
+          )}
+        </div>
       </header>
+
+      {latest && needsRetakeReminder(latest.created_at) && (
+        <div className="rounded-2xl bg-muted px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="status">
+          <p className="text-sm text-foreground">
+            <span className="font-bold">It's been a while.</span> Your last assessment was over 90 days ago. Retake it to see how far you've come; your earlier results stay saved.
+          </p>
+          <Link to="/assessment"><Button size="sm" className="rounded-full font-bold whitespace-nowrap">Retake assessment</Button></Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {tiles.map((t) => (
@@ -179,6 +238,15 @@ export function AccountDashboard() {
             <LazySection id="resources" minHeight={260}><RecommendedResources path={focusPath} careerStage={profile?.career_stage} /></LazySection>
           </div>
         </>
+      )}
+
+      {latest && previous && (
+        <LazySection id="compare" minHeight={220}>
+          <CompareCard
+            latest={{ date: latest.created_at, matches: matchesOf(latest), skills: latest.current_skills ?? [] }}
+            previous={{ date: previous.created_at, matches: matchesOf(previous), skills: previous.current_skills ?? [] }}
+          />
+        </LazySection>
       )}
 
       <LazySection minHeight={200}><OutcomesLog /></LazySection>

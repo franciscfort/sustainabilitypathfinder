@@ -27,6 +27,7 @@ export default function Onboarding() {
   const [stage, setStage] = useState("");
   const [gender, setGender] = useState("");
   const [consent, setConsent] = useState(false);
+  const [nudges, setNudges] = useState(true);
   const [error, setError] = useState("");
   const [prefilled, setPrefilled] = useState(false);
 
@@ -38,6 +39,7 @@ export default function Onboarding() {
     setStage(profile?.career_stage ?? "");
     setGender(profile?.gender ?? "");
     setConsent(Boolean(profile?.consent_research));
+    setNudges(profile ? Boolean(profile.email_nudges) : true);
     setPrefilled(true);
   }, [profile, profileLoading, user, prefilled]);
 
@@ -52,6 +54,7 @@ export default function Onboarding() {
           career_stage: stage,
           gender: gender || null,
           consent_research: consent,
+          email_nudges: nudges,
         },
         { onConflict: "user_id" }
       );
@@ -60,6 +63,8 @@ export default function Onboarding() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
       toast.success("Your profile is saved.");
+      // Sends the welcome email once, in the first days of an account, if emails are on.
+      if (nudges) supabase.functions.invoke("send-welcome-email").catch(() => undefined);
       navigate("/dashboard", { replace: true });
     },
     onError: () => setError("We couldn't save your profile. Please try again."),
@@ -138,6 +143,13 @@ export default function Onboarding() {
                 <Checkbox id="ob-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
                 <Label htmlFor="ob-consent" className="text-sm font-normal leading-snug">
                   I agree that my anonymised answers can be used in Pathfinder research reports.
+                </Label>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
+                <Checkbox id="ob-nudges" checked={nudges} onCheckedChange={(v) => setNudges(v === true)} className="mt-0.5" />
+                <Label htmlFor="ob-nudges" className="text-sm font-normal leading-snug">
+                  Email me career tips, progress reminders and Portfolio Sprint invitations. You can unsubscribe any time.
                 </Label>
               </div>
 

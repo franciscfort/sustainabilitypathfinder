@@ -107,3 +107,50 @@ export function phaseFinishedBy(tasks: { id: string; phase: number; done: boolea
   if (!task) return null;
   return tasks.filter((t) => t.phase === task.phase).every((t) => t.id === taskId || t.done) ? task.phase : null;
 }
+
+// ---- Retake and compare ----
+export const RETAKE_REMINDER_DAYS = 90;
+
+/** True once 90 days have passed since the last assessment. */
+export function needsRetakeReminder(lastAssessment: string | null | undefined, now: Date = new Date()): boolean {
+  if (!lastAssessment) return false;
+  const then = new Date(lastAssessment).getTime();
+  if (Number.isNaN(then)) return false;
+  return now.getTime() - then >= RETAKE_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+}
+
+export interface FitChange {
+  pathId: string;
+  path: string;
+  fitScore: number;
+  /** Fit score last time, or null when the path was not among the previous matches. */
+  previous: number | null;
+  /** Latest minus previous; null when there is nothing to compare with. */
+  change: number | null;
+}
+
+type ScoredPath = { pathId: string; path: string; fitScore: number };
+
+/** Latest assessment against the one before: fit score change per path, and skills gained since. */
+export function compareAssessments(
+  latest: { matches: ScoredPath[]; skills: string[] },
+  previous: { matches: ScoredPath[]; skills: string[] },
+): { paths: FitChange[]; gainedSkills: string[] } {
+  const before = new Map((previous.matches ?? []).map((m) => [m.pathId, m.fitScore]));
+  const paths = (latest.matches ?? []).map((m) => {
+    const prev = before.has(m.pathId) ? before.get(m.pathId)! : null;
+    return { pathId: m.pathId, path: m.path, fitScore: m.fitScore, previous: prev, change: prev == null ? null : m.fitScore - prev };
+  });
+  const had = new Set(previous.skills ?? []);
+  const gainedSkills = Array.from(new Set(latest.skills ?? [])).filter((s) => !had.has(s));
+  return { paths, gainedSkills };
+}
+
+// ---- Sharing ----
+export function linkedInShareText(path: string): string {
+  return `I just mapped my sustainability career path with the Sustainability Career Pathfinder. My top match: ${path}. Find yours at sustainabilitypathfinder.com`;
+}
+
+export function linkedInShareUrl(path: string): string {
+  return `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInShareText(path))}`;
+}

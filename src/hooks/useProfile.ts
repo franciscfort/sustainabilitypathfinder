@@ -10,7 +10,7 @@ export function useProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_id, full_name, country, gender, education_level, career_stage, consent_research, focus_path")
+        .select("user_id, full_name, country, gender, education_level, career_stage, consent_research, focus_path, email_nudges, last_seen_at")
         .eq("user_id", user!.id)
         .maybeSingle();
       if (error) throw error;

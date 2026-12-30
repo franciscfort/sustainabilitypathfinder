@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ALTER COLUMN email_nudges SET DEFAULT true;

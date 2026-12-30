@@ -157,6 +157,36 @@ export type Database = {
           },
         ]
       }
+      email_nudge_log: {
+        Row: {
+          id: string
+          kind: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          kind: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_nudge_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       outcomes: {
         Row: {
           created_at: string
@@ -192,9 +222,12 @@ export type Database = {
           country: string | null
           created_at: string
           education_level: string | null
+          email_nudges: boolean
           focus_path: string | null
           full_name: string | null
           gender: string | null
+          last_seen_at: string
+          unsubscribe_token: string
           user_id: string
         }
         ComputedFields: never
@@ -204,9 +237,12 @@ export type Database = {
           country?: string | null
           created_at?: string
           education_level?: string | null
+          email_nudges?: boolean
           focus_path?: string | null
           full_name?: string | null
           gender?: string | null
+          last_seen_at?: string
+          unsubscribe_token?: string
           user_id: string
         }
         Update: {
@@ -215,9 +251,12 @@ export type Database = {
           country?: string | null
           created_at?: string
           education_level?: string | null
+          email_nudges?: boolean
           focus_path?: string | null
           full_name?: string | null
           gender?: string | null
+          last_seen_at?: string
+          unsubscribe_token?: string
           user_id?: string
         }
         Relationships: []
@@ -471,6 +510,17 @@ export type Database = {
           country: string
         }[]
       }
+      get_due_email_nudges: {
+        Args: { _user_id?: string }
+        Returns: {
+          email: string
+          focus_path: string
+          full_name: string
+          kind: string
+          unsubscribe_token: string
+          user_id: string
+        }[]
+      }
       get_public_ratings: {
         Args: { _limit?: number }
         Returns: {
@@ -502,6 +552,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      unsubscribe_email_nudges: { Args: { _token: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

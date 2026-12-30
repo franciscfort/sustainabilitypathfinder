@@ -26,6 +26,21 @@ export function AccountCard() {
     onError: () => toast.error("We couldn't save that change. Please try again."),
   });
 
+  const nudges = useMutation({
+    mutationFn: async (value: boolean) => {
+      const { error } = await supabase.from("profiles").update({ email_nudges: value }).eq("user_id", user!.id);
+      if (error) throw error;
+      return value;
+    },
+    onSuccess: (value) => {
+      queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
+      toast.success(value ? "Email tips and reminders are on." : "Email tips and reminders are off.");
+      // A welcome email only goes out in the first days of an account, and never twice.
+      if (value) supabase.functions.invoke("send-welcome-email").catch(() => undefined);
+    },
+    onError: () => toast.error("We couldn't save that change. Please try again."),
+  });
+
   const stage = profileCareerStages.find((s) => s.value === profile?.career_stage)?.label;
   const education = educationLevels.find((s) => s.value === profile?.education_level)?.label;
 
@@ -55,6 +70,17 @@ export function AccountCard() {
           />
           <Label htmlFor="consent-research" className="text-sm font-normal leading-snug">
             I agree that my anonymised answers can be used in Pathfinder research reports.
+          </Label>
+        </div>
+        <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
+          <Switch
+            id="email-nudges"
+            checked={Boolean(profile?.email_nudges)}
+            disabled={nudges.isPending || !profile}
+            onCheckedChange={(v) => nudges.mutate(v)}
+          />
+          <Label htmlFor="email-nudges" className="text-sm font-normal leading-snug">
+            Email me career tips, progress reminders and Portfolio Sprint invitations. You can turn this off any time.
           </Label>
         </div>
       </CardContent></Card>

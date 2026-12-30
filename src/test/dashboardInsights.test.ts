@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { careerPaths, skillLabels } from "@/data/careerPaths";
-import { buildWhyMatched, countActiveDays, levelForStage, phaseFinishedBy, pickResources, progressPercent, type DashResource } from "@/lib/dashboardInsights";
+import { buildWhyMatched, compareAssessments, countActiveDays, levelForStage, linkedInShareText, needsRetakeReminder, phaseFinishedBy, pickResources, progressPercent, type DashResource } from "@/lib/dashboardInsights";
 
 describe("why you matched", () => {
   const career = careerPaths[0];
@@ -84,5 +84,35 @@ describe("roadmap phase celebration", () => {
     expect(phaseFinishedBy(tasks, "b")).toBe(30);
     expect(phaseFinishedBy(tasks, "c")).toBeNull();
     expect(phaseFinishedBy(tasks, "missing")).toBeNull();
+  });
+});
+
+describe("retake reminder", () => {
+  const now = new Date("2026-12-30T12:00:00Z");
+  it("appears 90 days after the last assessment, not before", () => {
+    expect(needsRetakeReminder("2026-10-02T12:00:00Z", now)).toBe(false); // 89 days
+    expect(needsRetakeReminder("2026-10-01T12:00:00Z", now)).toBe(true); // 90 days
+    expect(needsRetakeReminder(null, now)).toBe(false);
+  });
+});
+
+describe("compare latest with previous", () => {
+  const m = (pathId: string, fitScore: number) => ({ pathId, path: pathId, fitScore });
+  it("shows the fit score change per path and skills gained", () => {
+    const result = compareAssessments(
+      { matches: [m("a", 90), m("b", 70), m("c", 60), m("d", 55)], skills: ["research", "finance", "design"] },
+      { matches: [m("a", 82), m("b", 75), m("c", 60)], skills: ["research"] },
+    );
+    expect(result.paths.map((p) => p.change)).toEqual([8, -5, 0, null]);
+    expect(result.paths[3].previous).toBeNull();
+    expect(result.gainedSkills).toEqual(["finance", "design"]);
+  });
+});
+
+describe("LinkedIn share", () => {
+  it("uses the agreed text with the top match", () => {
+    expect(linkedInShareText("Carbon Markets & Climate Finance")).toBe(
+      "I just mapped my sustainability career path with the Sustainability Career Pathfinder. My top match: Carbon Markets & Climate Finance. Find yours at sustainabilitypathfinder.com",
+    );
   });
 });
