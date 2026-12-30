@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +43,7 @@ export default function Admin() {
         <header>
           <h1 className="text-3xl font-bold mb-2">Admin overview</h1>
           <p className="text-muted-foreground">Totals only. No individual answers are shown here.</p>
+          {data && <Link to="/admin/content" className="inline-block mt-3 text-sm font-semibold text-primary hover:underline">Edit dashboard content (roadmap templates, resources, starter projects)</Link>}
         </header>
 
         {(loading || isLoading) && <p className="text-sm text-muted-foreground">Loading…</p>}

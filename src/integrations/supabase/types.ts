@@ -222,6 +222,43 @@ export type Database = {
         }
         Relationships: []
       }
+      resources: {
+        Row: {
+          cost: string
+          created_at: string
+          id: string
+          level: string
+          path: string | null
+          pinned: boolean
+          title: string
+          type: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost?: string
+          created_at?: string
+          id?: string
+          level?: string
+          path?: string | null
+          pinned?: boolean
+          title: string
+          type?: string
+          url: string
+        }
+        Update: {
+          cost?: string
+          created_at?: string
+          id?: string
+          level?: string
+          path?: string | null
+          pinned?: boolean
+          title?: string
+          type?: string
+          url?: string
+        }
+        Relationships: []
+      }
       roadmap_tasks: {
         Row: {
           created_at: string
@@ -262,6 +299,40 @@ export type Database = {
         }
         Relationships: []
       }
+      roadmap_templates: {
+        Row: {
+          created_at: string
+          id: string
+          path: string
+          phase: number
+          sort_order: number
+          title: string
+          type: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          path: string
+          phase: number
+          sort_order?: number
+          title: string
+          type: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          path?: string
+          phase?: number
+          sort_order?: number
+          title?: string
+          type?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       skill_progress: {
         Row: {
           id: string
@@ -287,6 +358,34 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      starter_projects: {
+        Row: {
+          created_at: string
+          est_hours: number | null
+          id: string
+          path: string
+          summary: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          est_hours?: number | null
+          id?: string
+          path: string
+          summary: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          est_hours?: number | null
+          id?: string
+          path?: string
+          summary?: string
+          title?: string
         }
         Relationships: []
       }
@@ -327,6 +426,7 @@ export type Database = {
         Args: { _assessment_id: string; _session_id: string }
         Returns: boolean
       }
+      copy_roadmap_template: { Args: { _path: string }; Returns: number }
       create_assessment: {
         Args: {
           _answers?: Json

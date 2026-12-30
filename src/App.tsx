@@ -23,6 +23,7 @@ import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
 import Admin from "./pages/Admin";
+import AdminContent from "./pages/AdminContent";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MiniFooter } from "@/components/LegalLinks";
@@ -55,6 +56,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/content" element={<AdminContent />} />
           </Route>
           <Route path="/results/:shareId" element={<><SharedResults /><MiniFooter /></>} />
           <Route path="*" element={<><NotFound /><MiniFooter /></>} />

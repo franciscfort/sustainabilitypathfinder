@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSeedSkills, buildSeedTasks, buildTopMatches, isOnboardingComplete, toFitScore } from "@/lib/accountData";
+import { buildSeedSkills, buildTopMatches, isOnboardingComplete, toFitScore } from "@/lib/accountData";
 import { calculateCareerMatches } from "@/lib/careerMatcher";
 
 describe("fit score", () => {
@@ -40,22 +40,19 @@ describe("onboarding", () => {
   });
 });
 
-describe("starter roadmap and skills", () => {
-  it("gives tasks in each of the 30, 60 and 90 day phases with allowed types", () => {
-    const tasks = buildSeedTasks("esg-reporting");
-    for (const phase of [30, 60, 90]) expect(tasks.some((t) => t.phase === phase)).toBe(true);
-    tasks.forEach((t) => {
-      expect(["course", "certification", "project", "networking"]).toContain(t.type);
-      expect(t.title.length).toBeGreaterThan(0);
-      expect(t.title.length).toBeLessThanOrEqual(200);
-    });
-    const keys = tasks.map((t) => `${t.phase}:${t.title}`);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
+describe("starter skills", () => {
   it("marks skills the person already has as have and the rest as missing", () => {
     const skills = buildSeedSkills("esg-reporting", ["research"]);
     expect(skills.length).toBeGreaterThan(0);
     skills.forEach((s) => expect(s.status).toBe(s.skill === "research" ? "have" : "missing"));
+  });
+
+  it("lists 6 to 10 different skills for a path in the career library", () => {
+    for (const path of ["esg-reporting", "carbon-markets", "climate-policy", "green-building"]) {
+      const skills = buildSeedSkills(path, []);
+      expect(skills.length).toBeGreaterThanOrEqual(6);
+      expect(skills.length).toBeLessThanOrEqual(10);
+      expect(new Set(skills.map((s) => s.skill)).size).toBe(skills.length);
+    }
   });
 });

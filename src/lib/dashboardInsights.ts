@@ -53,3 +53,57 @@ export function progressPercent(done: number, total: number): number {
   if (!total || total <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
 }
+
+// ---- Recommended resources ----
+export type ResourceLevel = "beginner" | "intermediate" | "advanced";
+export interface DashResource {
+  id: string;
+  title: string;
+  url: string;
+  path: string | null;
+  level: string;
+  cost: string;
+  type: string;
+  pinned: boolean;
+}
+
+const levelOrder: ResourceLevel[] = ["beginner", "intermediate", "advanced"];
+
+/** Which resource level suits a career stage: mid-career gets intermediate, senior gets advanced, everyone else beginner. */
+export function levelForStage(stage: string | null | undefined): ResourceLevel {
+  if (stage === "mid_career") return "intermediate";
+  if (stage === "senior") return "advanced";
+  return "beginner";
+}
+
+/**
+ * Resources for the dashboard: only those for the focus path (or for every path), "always show"
+ * ones always included, the rest chosen by closeness to the person's level, and the list shown free first.
+ */
+export function pickResources(rows: DashResource[], path: string, stage: string | null | undefined, max = 6): DashResource[] {
+  const want = levelOrder.indexOf(levelForStage(stage));
+  const distance = (r: DashResource) => {
+    const i = levelOrder.indexOf(r.level as ResourceLevel);
+    return i < 0 ? levelOrder.length : Math.abs(i - want);
+  };
+  const cost = (r: DashResource) => (r.cost === "free" ? 0 : 1);
+  const byFit = (a: DashResource, b: DashResource) => distance(a) - distance(b) || cost(a) - cost(b) || a.title.localeCompare(b.title);
+
+  const seen = new Set<string>();
+  const eligible = (rows ?? [])
+    .filter((r) => r.url && (r.path === path || r.path == null))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || byFit(a, b))
+    .filter((r) => (seen.has(r.url) ? false : (seen.add(r.url), true)));
+
+  const pinned = eligible.filter((r) => r.pinned);
+  const rest = eligible.filter((r) => !r.pinned).slice(0, Math.max(0, max - pinned.length));
+  return [...pinned, ...rest].sort((a, b) => cost(a) - cost(b) || Number(b.pinned) - Number(a.pinned) || byFit(a, b));
+}
+
+// ---- Roadmap ----
+/** The phase (30, 60 or 90) that becomes fully done when the given task is ticked, or null if tasks remain. */
+export function phaseFinishedBy(tasks: { id: string; phase: number; done: boolean }[], taskId: string): number | null {
+  const task = (tasks ?? []).find((t) => t.id === taskId);
+  if (!task) return null;
+  return tasks.filter((t) => t.phase === task.phase).every((t) => t.id === taskId || t.done) ? task.phase : null;
+}

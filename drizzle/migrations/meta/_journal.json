@@ -43,6 +43,13 @@
       "when": 1798663374938,
       "tag": "0005_profiles_focus_path",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798664388372,
+      "tag": "0006_dashboard_content_tables",
+      "breakpoints": true
     }
   ]
 }

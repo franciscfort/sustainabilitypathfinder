@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useActivityDates, useAssessments, useOutcomes, useRoadmapTasks, useSkillProgress, type AssessmentRow } from "@/hooks/useDashboardData";
 import type { CareerMatch } from "@/lib/careerMatcher";
-import { buildSeedSkills, buildSeedTasks, buildTopMatches, isOnboardingComplete, strongTraits, type TopMatch } from "@/lib/accountData";
+import { buildSeedSkills, buildTopMatches, isOnboardingComplete, strongTraits, type TopMatch } from "@/lib/accountData";
 import { buildWhyMatched, countActiveDays, progressPercent } from "@/lib/dashboardInsights";
 import { cn } from "@/lib/utils";
 import { LazySection } from "./LazySection";
@@ -56,31 +56,25 @@ export function AccountDashboard() {
     onError: () => toast.error("We couldn't save your focus path. Please try again."),
   });
 
-  // First visit for a path: fill in starter tasks and skills from the path's existing content.
+  // When a path becomes the focus: copy its roadmap template (first time only) and fill in its skill list.
   useEffect(() => {
     if (!user || !focusPath || !latest) return;
     const key = `${user.id}:${focusPath}`;
     if (seeded.current.has(key)) return;
     seeded.current.add(key);
     (async () => {
-      const [t, s] = await Promise.all([
-        supabase.from("roadmap_tasks").select("id", { count: "exact", head: true }).eq("path", focusPath),
-        supabase.from("skill_progress").select("id", { count: "exact", head: true }).eq("path", focusPath),
+      const skillRows = buildSeedSkills(focusPath, latest.current_skills ?? []);
+      const [copied, added] = await Promise.all([
+        supabase.rpc("copy_roadmap_template", { _path: focusPath }),
+        skillRows.length
+          ? supabase.from("skill_progress").upsert(skillRows, { onConflict: "user_id,path,skill", ignoreDuplicates: true }).select("id")
+          : Promise.resolve({ data: [] as { id: string }[], error: null }),
       ]);
-      if (!t.error && t.count === 0) {
-        const rows = buildSeedTasks(focusPath);
-        if (rows.length) {
-          await supabase.from("roadmap_tasks").upsert(rows, { onConflict: "user_id,path,phase,title", ignoreDuplicates: true });
-          queryClient.invalidateQueries({ queryKey: ["roadmap-tasks", user.id, focusPath] });
-        }
-      }
-      if (!s.error && s.count === 0) {
-        const rows = buildSeedSkills(focusPath, latest.current_skills ?? []);
-        if (rows.length) {
-          await supabase.from("skill_progress").upsert(rows, { onConflict: "user_id,path,skill", ignoreDuplicates: true });
-          queryClient.invalidateQueries({ queryKey: ["skill-progress", user.id, focusPath] });
-          queryClient.invalidateQueries({ queryKey: ["activity", user.id] });
-        }
+      if (copied.error || added.error) seeded.current.delete(key);
+      if (copied.data) queryClient.invalidateQueries({ queryKey: ["roadmap-tasks", user.id, focusPath] });
+      if (added.data?.length) {
+        queryClient.invalidateQueries({ queryKey: ["skill-progress", user.id, focusPath] });
+        queryClient.invalidateQueries({ queryKey: ["activity", user.id] });
       }
     })();
   }, [user, focusPath, latest, queryClient]);
@@ -182,7 +176,7 @@ export function AccountDashboard() {
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             <LazySection minHeight={260}><NextStepCard path={focusPath} /></LazySection>
-            <LazySection id="resources" minHeight={260}><RecommendedResources path={focusPath} /></LazySection>
+            <LazySection id="resources" minHeight={260}><RecommendedResources path={focusPath} careerStage={profile?.career_stage} /></LazySection>
           </div>
         </>
       )}

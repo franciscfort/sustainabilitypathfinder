@@ -45,7 +45,8 @@ export function SkillsTracker({ path }: { path: string }) {
       {!isLoading && !data?.length && <p className="text-sm">Your skills for this path will appear here shortly.</p>}
       {data && data.length > 0 && (
         <>
-          <Progress value={progressPercent(have, data.length)} className="h-2 mb-2" aria-label={`${have} of ${data.length} skills in place`} />
+          <p className="text-sm font-bold text-foreground mb-2">{have} of {data.length} skills ready</p>
+          <Progress value={progressPercent(have, data.length)} className="h-2 mb-2" aria-label={`${have} of ${data.length} skills ready`} />
           <ul className="divide-y divide-border">
             {data.map((s) => {
               const status = (s.status as SkillStatus) in pill ? (s.status as SkillStatus) : "missing";

@@ -7,11 +7,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useRoadmapTasks } from "@/hooks/useDashboardData";
 import { taskPhases, taskTypeLabels, type TaskPhase, type TaskType } from "@/lib/accountData";
+import { phaseFinishedBy, progressPercent } from "@/lib/dashboardInsights";
 import { cn } from "@/lib/utils";
 
 const phaseLabels: Record<TaskPhase, string> = { 30: "First 30 days", 60: "Days 31–60", 90: "Days 61–90" };
@@ -40,7 +42,11 @@ export function RoadmapBoard({ path }: { path: string }) {
       const { error } = await supabase.from("roadmap_tasks").update({ done, done_at: done ? new Date().toISOString() : null }).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: invalidate,
+    onSuccess: (_result, { id, done }) => {
+      const finished = done ? phaseFinishedBy(data ?? [], id) : null;
+      if (finished) toast.success(`${phaseLabels[finished as TaskPhase] ?? "Phase"} complete. Well done, that's a real milestone!`);
+      invalidate();
+    },
     onError: fail,
   });
 
@@ -72,13 +78,17 @@ export function RoadmapBoard({ path }: { path: string }) {
 
   const all = data ?? [];
   const tasks = all.filter((t) => t.phase === phase);
+  const doneCount = all.filter((t) => t.done).length;
+  const percent = progressPercent(doneCount, all.length);
 
   return (
     <Card className="h-full"><CardContent className="p-6">
       <div className="flex items-baseline justify-between gap-3 mb-3">
         <h2 className="text-xl font-bold">Your 30/60/90-day roadmap</h2>
-        <span className="text-xs whitespace-nowrap">{all.filter((t) => t.done).length} of {all.length} done</span>
+        <span className="text-xs whitespace-nowrap">{doneCount} of {all.length} done</span>
       </div>
+      <p className="text-sm font-bold text-foreground mb-2">{percent}% complete</p>
+      <Progress value={percent} className="h-2 mb-4" aria-label={`Roadmap ${percent}% complete`} />
 
       <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1 mb-4" role="tablist" aria-label="Roadmap phase">
         {taskPhases.map((p) => (
@@ -103,8 +113,8 @@ export function RoadmapBoard({ path }: { path: string }) {
             <Checkbox id={`task-${t.id}`} checked={t.done} onCheckedChange={(v) => toggle.mutate({ id: t.id, done: v === true })} className="mt-0.5" />
             <div className="flex-1 min-w-0">
               <label htmlFor={`task-${t.id}`} className={cn("text-sm font-bold text-foreground cursor-pointer", t.done && "line-through opacity-60")}>{t.title}</label>
-              <div className="flex items-center gap-3 mt-1">
-                <span className="scp-label">{taskTypeLabels[t.type as TaskType] ?? t.type}</span>
+              <div className="flex items-center gap-3 mt-1.5">
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-foreground">{taskTypeLabels[t.type as TaskType] ?? t.type}</span>
                 {t.url && (
                   <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-foreground inline-flex items-center gap-1 hover:underline">
                     Open link <ExternalLink className="w-3 h-3" />
