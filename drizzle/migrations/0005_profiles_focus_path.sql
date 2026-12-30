@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS focus_path text;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_focus_path_length CHECK (focus_path IS NULL OR char_length(focus_path) BETWEEN 1 AND 100);

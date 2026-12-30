@@ -192,6 +192,7 @@ export type Database = {
           country: string | null
           created_at: string
           education_level: string | null
+          focus_path: string | null
           full_name: string | null
           gender: string | null
           user_id: string
@@ -203,6 +204,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           education_level?: string | null
+          focus_path?: string | null
           full_name?: string | null
           gender?: string | null
           user_id: string
@@ -213,6 +215,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           education_level?: string | null
+          focus_path?: string | null
           full_name?: string | null
           gender?: string | null
           user_id?: string

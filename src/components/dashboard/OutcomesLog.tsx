@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Award, Plus, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useOutcomes } from "@/hooks/useDashboardData";
 import { outcomeTypes, type OutcomeType } from "@/lib/accountData";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -20,20 +21,7 @@ export function OutcomesLog() {
   const [date, setDate] = useState(today());
   const [note, setNote] = useState("");
 
-  const { data, isLoading } = useQuery({
-    queryKey: key,
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("outcomes")
-        .select("id, type, note, date")
-        .order("date", { ascending: false })
-        .order("id")
-        .limit(100);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data, isLoading } = useOutcomes();
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: key });
 
@@ -59,7 +47,7 @@ export function OutcomesLog() {
 
   return (
     <div>
-      <h2 className="font-semibold mb-3 flex items-center gap-2"><Award className="w-5 h-5" />Your outcomes</h2>
+      <h2 className="text-xl font-bold mb-3 flex items-center gap-2"><Award className="w-5 h-5" />My wins</h2>
       <Card><CardContent className="p-4">
         <form
           onSubmit={(e) => { e.preventDefault(); if (!date) return toast.error("Please choose a date."); add.mutate(); }}

@@ -25,6 +25,9 @@ export function AppShell() {
   const { user, loading, signOut } = useAuth();
   const { data: isAdmin } = useIsAdmin();
 
+  // Signed-in people get the personal dashboard's own layout (sidebar / bottom tabs).
+  if (user && pathname === "/dashboard") return <Outlet />;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur border-b border-border">

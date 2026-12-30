@@ -1,44 +1,38 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ExternalLink, Plus, Route, Trash2 } from "lucide-react";
+import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useRoadmapTasks } from "@/hooks/useDashboardData";
 import { taskPhases, taskTypeLabels, type TaskPhase, type TaskType } from "@/lib/accountData";
 import { cn } from "@/lib/utils";
+
+const phaseLabels: Record<TaskPhase, string> = { 30: "First 30 days", 60: "Days 31–60", 90: "Days 61–90" };
 
 export function RoadmapBoard({ path }: { path: string }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const key = ["roadmap-tasks", user?.id, path];
+  const [params, setParams] = useSearchParams();
+  const requested = Number(params.get("phase"));
+  const phase: TaskPhase = taskPhases.includes(requested as TaskPhase) ? (requested as TaskPhase) : 30;
 
   const [title, setTitle] = useState("");
   const [type, setType] = useState<TaskType>("course");
-  const [phase, setPhase] = useState<TaskPhase>(30);
   const [url, setUrl] = useState("");
 
-  const { data, isLoading } = useQuery({
-    queryKey: key,
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("roadmap_tasks")
-        .select("id, phase, title, type, url, done")
-        .eq("path", path)
-        .order("created_at")
-        .order("id");
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data, isLoading } = useRoadmapTasks(path);
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: key });
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["roadmap-tasks", user?.id, path] });
+    queryClient.invalidateQueries({ queryKey: ["activity", user?.id] });
+  };
   const fail = () => toast.error("We couldn't save that change. Please try again.");
 
   const toggle = useMutation({
@@ -76,70 +70,71 @@ export function RoadmapBoard({ path }: { path: string }) {
     add.mutate();
   };
 
+  const all = data ?? [];
+  const tasks = all.filter((t) => t.phase === phase);
+
   return (
-    <div>
-      <h3 className="font-semibold mb-3 flex items-center gap-2"><Route className="w-5 h-5" />Your 30 / 60 / 90 day roadmap</h3>
-      {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-      <div className="grid gap-4 md:grid-cols-3">
-        {taskPhases.map((p) => {
-          const tasks = (data ?? []).filter((t) => t.phase === p);
-          const done = tasks.filter((t) => t.done).length;
-          return (
-            <Card key={p}><CardContent className="p-4">
-              <div className="flex items-center justify-between mb-1">
-                <div className="font-semibold">First {p} days</div>
-                <div className="text-xs text-muted-foreground">{done} of {tasks.length} done</div>
-              </div>
-              <Progress value={tasks.length ? (done / tasks.length) * 100 : 0} className="h-1.5 mb-3" aria-label={`Progress for first ${p} days`} />
-              {tasks.length === 0 && !isLoading && <p className="text-sm text-muted-foreground">No tasks yet. Add one below.</p>}
-              <ul className="space-y-3">
-                {tasks.map((t) => (
-                  <li key={t.id} className="flex items-start gap-2">
-                    <Checkbox
-                      id={`task-${t.id}`}
-                      checked={t.done}
-                      onCheckedChange={(v) => toggle.mutate({ id: t.id, done: v === true })}
-                      className="mt-0.5"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <label htmlFor={`task-${t.id}`} className={cn("text-sm cursor-pointer", t.done && "line-through text-muted-foreground")}>{t.title}</label>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{taskTypeLabels[t.type as TaskType] ?? t.type}</span>
-                        {t.url && (
-                          <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-primary inline-flex items-center gap-1 hover:underline">
-                            Open link <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <button onClick={() => remove.mutate(t.id)} className="p-1 text-muted-foreground hover:text-destructive" aria-label={`Remove task: ${t.title}`}>
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent></Card>
-          );
-        })}
+    <Card className="h-full"><CardContent className="p-6">
+      <div className="flex items-baseline justify-between gap-3 mb-3">
+        <h2 className="text-xl font-bold">Your 30/60/90-day roadmap</h2>
+        <span className="text-xs whitespace-nowrap">{all.filter((t) => t.done).length} of {all.length} done</span>
       </div>
 
-      <form onSubmit={handleAdd} className="mt-4 grid gap-2 md:grid-cols-[1fr_150px_130px_1fr_auto] items-center">
-        <Input aria-label="New task title" placeholder="Add your own task" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
-        <Select value={type} onValueChange={(v) => setType(v as TaskType)}>
-          <SelectTrigger aria-label="Task type"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {(Object.keys(taskTypeLabels) as TaskType[]).map((t) => <SelectItem key={t} value={t}>{taskTypeLabels[t]}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={String(phase)} onValueChange={(v) => setPhase(Number(v) as TaskPhase)}>
-          <SelectTrigger aria-label="Task phase"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {taskPhases.map((p) => <SelectItem key={p} value={String(p)}>{p} days</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Input aria-label="Link (optional)" placeholder="Link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
-        <Button type="submit" variant="outline" disabled={add.isPending}><Plus className="w-4 h-4" />Add task</Button>
-      </form>
-    </div>
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1 mb-4" role="tablist" aria-label="Roadmap phase">
+        {taskPhases.map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={p === phase}
+            onClick={() => setParams((prev) => { const n = new URLSearchParams(prev); n.set("phase", String(p)); return n; }, { replace: true, preventScrollReset: true })}
+            className={cn("rounded-full py-2 text-xs sm:text-sm font-bold transition-colors", p === phase ? "bg-primary text-primary-foreground" : "text-foreground")}
+          >
+            {phaseLabels[p]}
+          </button>
+        ))}
+      </div>
+
+      {isLoading && <p className="text-sm">Loading…</p>}
+      {!isLoading && tasks.length === 0 && <p className="text-sm">No tasks here yet. Add one below.</p>}
+      <ul className="space-y-2">
+        {tasks.map((t) => (
+          <li key={t.id} className="flex items-start gap-3 rounded-xl bg-background p-3">
+            <Checkbox id={`task-${t.id}`} checked={t.done} onCheckedChange={(v) => toggle.mutate({ id: t.id, done: v === true })} className="mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <label htmlFor={`task-${t.id}`} className={cn("text-sm font-bold text-foreground cursor-pointer", t.done && "line-through opacity-60")}>{t.title}</label>
+              <div className="flex items-center gap-3 mt-1">
+                <span className="scp-label">{taskTypeLabels[t.type as TaskType] ?? t.type}</span>
+                {t.url && (
+                  <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-foreground inline-flex items-center gap-1 hover:underline">
+                    Open link <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+            </div>
+            <button onClick={() => remove.mutate(t.id)} className="p-1 hover:text-destructive" aria-label={`Remove task: ${t.title}`}>
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <details className="mt-4">
+        <summary className="cursor-pointer text-sm font-bold text-foreground">Add your own task</summary>
+        <form onSubmit={handleAdd} className="mt-3 grid gap-2 sm:grid-cols-2">
+          <Input className="sm:col-span-2" aria-label="New task title" placeholder={`Task for ${phaseLabels[phase].toLowerCase()}`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          <Select value={type} onValueChange={(v) => setType(v as TaskType)}>
+            <SelectTrigger aria-label="Task type"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {(Object.keys(taskTypeLabels) as TaskType[]).map((t) => <SelectItem key={t} value={t}>{taskTypeLabels[t]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Input aria-label="Link (optional)" placeholder="Link (optional)" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={500} />
+          <Button type="submit" variant="outline" className="sm:col-span-2 rounded-full font-bold" disabled={add.isPending}><Plus className="w-4 h-4" />Add task</Button>
+        </form>
+      </details>
+
+      <p className="mt-4 text-xs">Tasks change when you switch your focus path. Tick them off as you go; progress is saved to your account.</p>
+    </CardContent></Card>
   );
 }

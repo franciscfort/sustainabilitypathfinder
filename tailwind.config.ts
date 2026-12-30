@@ -55,6 +55,11 @@ export default {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
         },
+        label: "hsl(var(--label))",
+        missing: {
+          DEFAULT: "hsl(var(--missing))",
+          foreground: "hsl(var(--missing-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

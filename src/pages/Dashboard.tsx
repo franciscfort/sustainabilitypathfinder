@@ -9,6 +9,8 @@ import { careerPathsV2, getCertById, getResourceById, getSkillBySlug } from "@/d
 import { getRecentAssessments, SavedAssessment } from "@/lib/assessmentStorage";
 import { useAuth } from "@/hooks/useAuth";
 import { AccountDashboard } from "@/components/dashboard/AccountDashboard";
+import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import { LazySection } from "@/components/dashboard/LazySection";
 import { SaveResultsCard } from "@/components/SaveResultsCard";
 import { toFitScore } from "@/lib/accountData";
 
@@ -26,55 +28,8 @@ export default function Dashboard() {
     });
   }, []);
 
-  return (
+  const savedSections = (
     <>
-      <Helmet>
-        <title>Your Dashboard — Sustainability Pathfinder</title>
-        <meta name="description" content="Your saved sustainability career paths, skills, certifications, and resources." />
-      </Helmet>
-      <section className="max-w-6xl mx-auto px-4 py-12 space-y-10">
-        <header>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">Your Dashboard</h1>
-          <p className="text-muted-foreground">
-            {user ? "Your matches, your roadmap and your progress, all in one place." : "Everything you've saved and the path that matched your assessment."}
-          </p>
-        </header>
-
-        {user && <AccountDashboard />}
-        {!user && !authLoading && <SaveResultsCard />}
-
-        {/* Assessment match on this device (signed-out visitors) */}
-        {!user && !authLoading && <Card>
-          <CardContent className="p-6">
-            <h2 className="font-semibold mb-3">Your latest assessment match</h2>
-            {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
-            {!loading && !assessment && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">You haven't taken the assessment yet on this device.</p>
-                <Link to="/assessment"><Button variant="hero">Take the Assessment</Button></Link>
-              </div>
-            )}
-            {!loading && assessment && (
-              <div className="space-y-3">
-                {assessment.career_matches.slice(0, 2).map((m: any, i) => {
-                  const slug = m.career?.id ?? m.career?.slug;
-                  const v2 = careerPathsV2.find((c) => c.slug === slug);
-                  return (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="text-2xl">{v2?.icon ?? m.career?.icon ?? "🌱"}</div>
-                      <div className="flex-1">
-                        <div className="font-medium">{m.career?.title ?? v2?.name}</div>
-                        <div className="text-xs text-muted-foreground">Fit score: {toFitScore(m.score)} / 100</div>
-                      </div>
-                      {v2 && <Link to={`/careers/${v2.slug}`}><Button size="sm" variant="outline">View roadmap</Button></Link>}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>}
-
         {/* Tracked skills */}
         <SavedSection title="Skills you're tracking" emptyMessage="Pick a skill from the Skills Library to start tracking it." icon={<Target className="w-5 h-5" />}>
           {saved.trackedSkills.map((slug) => {
@@ -121,6 +76,76 @@ export default function Dashboard() {
             return <Row key={id} title={r.title} subtitle={`${r.provider} · ${r.type}`} actionLabel="Browse" actionHref="/resources" onRemove={() => toggleSaved("resources", id)} />;
           })}
         </SavedSection>
+    </>
+  );
+
+  if (user) {
+    return (
+      <>
+        <Helmet>
+          <title>Your Dashboard — Sustainability Pathfinder</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <DashboardLayout>
+          <AccountDashboard />
+          <LazySection className="space-y-8" minHeight={200}>
+            <h2 className="text-xl font-bold">Saved on this device</h2>
+            {savedSections}
+          </LazySection>
+        </DashboardLayout>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>Your Dashboard — Sustainability Pathfinder</title>
+        <meta name="description" content="Your saved sustainability career paths, skills, certifications, and resources." />
+      </Helmet>
+      <section className="max-w-6xl mx-auto px-4 py-12 space-y-10">
+        <header>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2">Your Dashboard</h1>
+          <p className="text-muted-foreground">
+            {user ? "Your matches, your roadmap and your progress, all in one place." : "Everything you've saved and the path that matched your assessment."}
+          </p>
+        </header>
+
+        {!user && !authLoading && <SaveResultsCard />}
+
+        {/* Assessment match on this device (signed-out visitors) */}
+        {!user && !authLoading && <Card>
+          <CardContent className="p-6">
+            <h2 className="font-semibold mb-3">Your latest assessment match</h2>
+            {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
+            {!loading && !assessment && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">You haven't taken the assessment yet on this device.</p>
+                <Link to="/assessment"><Button variant="hero">Take the Assessment</Button></Link>
+              </div>
+            )}
+            {!loading && assessment && (
+              <div className="space-y-3">
+                {assessment.career_matches.slice(0, 2).map((m: any, i) => {
+                  const slug = m.career?.id ?? m.career?.slug;
+                  const v2 = careerPathsV2.find((c) => c.slug === slug);
+                  return (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className="text-2xl">{v2?.icon ?? m.career?.icon ?? "🌱"}</div>
+                      <div className="flex-1">
+                        <div className="font-medium">{m.career?.title ?? v2?.name}</div>
+                        <div className="text-xs text-muted-foreground">Fit score: {toFitScore(m.score)} / 100</div>
+                      </div>
+                      {v2 && <Link to={`/careers/${v2.slug}`}><Button size="sm" variant="outline">View roadmap</Button></Link>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>}
+
+        {savedSections}
       </section>
     </>
   );

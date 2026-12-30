@@ -36,6 +36,13 @@
       "when": 1798537486698,
       "tag": "0004_assessments_insert_owner_check",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798663374938,
+      "tag": "0005_profiles_focus_path",
+      "breakpoints": true
     }
   ]
 }

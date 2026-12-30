@@ -53,6 +53,11 @@
     --warning: 38 92% 50%;
     --warning-foreground: 160 25% 15%;
 
+    /* Personal dashboard (SCP brand) */
+    --label: 144 9.8% 40%;
+    --missing: 17.5 50% 90.6%;
+    --missing-foreground: 4.9 37.7% 44.7%;
+
     /* Gradients */
     --gradient-hero: linear-gradient(135deg, hsl(158, 35%, 25%) 0%, hsl(175, 50%, 35%) 100%);
     --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(45, 33%, 98%) 100%);
@@ -201,5 +206,36 @@
       opacity: 1;
       transform: scale(1);
     }
+  }
+}
+
+/* Personal dashboard: SCP brand palette, flat cards, Helvetica. Scoped so the rest of the site keeps its look. */
+@layer components {
+  .scp-dash {
+    --background: 50 30% 96.1%;
+    --foreground: 162.3 42.3% 20.4%;
+    --card: 0 0% 100%;
+    --card-foreground: 144 5% 39.6%;
+    --primary: 162.3 42.3% 20.4%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 102.9 17.1% 92%;
+    --secondary-foreground: 162.3 42.3% 20.4%;
+    --muted: 102.9 17.1% 92%;
+    --muted-foreground: 144 5% 39.6%;
+    --accent: 102.9 17.1% 92%;
+    --accent-foreground: 162.3 42.3% 20.4%;
+    --border: 50 11.5% 89.8%;
+    --input: 50 11.5% 82%;
+    --ring: 162.3 42.3% 20.4%;
+    --radius: 1rem;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .scp-dash .shadow-sm {
+    box-shadow: none;
+  }
+
+  .scp-label {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-label;
   }
 }
