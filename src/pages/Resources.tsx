@@ -9,6 +9,21 @@ import { toast } from "sonner";
 
 const types: (Resource["type"] | "all")[] = ["all", "course", "article", "guide", "book", "podcast", "community", "fellowship"];
 
+const deadlineDate = (deadline: string) => {
+  const [year, month, day] = deadline.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const hasPassedDeadline = (deadline?: string) => {
+  if (!deadline) return false;
+  const endOfDay = deadlineDate(deadline);
+  endOfDay.setHours(23, 59, 59, 999);
+  return Date.now() > endOfDay.getTime();
+};
+
+const formatDeadline = (deadline: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(deadlineDate(deadline));
+
 export default function Resources() {
   const [path, setPath] = useState<string>("all");
   const [type, setType] = useState<(typeof types)[number]>("all");
@@ -16,6 +31,7 @@ export default function Resources() {
   useEffect(() => useSavedListener(() => force((n) => n + 1)), []);
 
   const filtered = useMemo(() => resources.filter((r) => {
+    if (hasPassedDeadline(r.deadline)) return false;
     if (path !== "all" && !r.careerPaths.includes(path)) return false;
     if (type !== "all" && r.type !== type) return false;
     return true;
@@ -60,7 +76,10 @@ export default function Resources() {
                     </button>
                   </div>
                   <h2 className="font-semibold mb-1">{r.title}</h2>
-                  <div className="text-xs text-muted-foreground mb-2">{r.provider}{r.cost ? ` · ${r.cost}` : ""}</div>
+                  <div className="text-xs text-muted-foreground mb-2">
+                    <div>{r.provider}{r.cost ? ` · ${r.cost}` : ""}</div>
+                    {r.deadline && <div>Apply by {formatDeadline(r.deadline)}</div>}
+                  </div>
                   <p className="text-sm text-muted-foreground flex-1">{r.description}</p>
                   {r.url && (
                     <a

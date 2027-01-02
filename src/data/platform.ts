@@ -26,6 +26,7 @@ export interface Resource {
   careerPaths: string[];
   url?: string;
   cost?: "free" | "paid" | "freemium";
+  deadline?: string;
 }
 
 export interface Skill {
@@ -54,7 +55,8 @@ export type SkillCategory =
   | "impact-measurement"
   | "education"
   | "research"
-  | "fundraising";
+  | "fundraising"
+  | "water";
 
 export const skillCategoryLabels: Record<SkillCategory, string> = {
   "esg-reporting": "ESG & Reporting",
@@ -72,6 +74,7 @@ export const skillCategoryLabels: Record<SkillCategory, string> = {
   education: "Education & Capacity Building",
   research: "Research & Knowledge",
   fundraising: "Fundraising & Grants",
+  water: "Water & Ocean",
 };
 
 
@@ -108,7 +111,6 @@ export const certifications: Certification[] = [
   { id: "gri-cert", name: "GRI Sustainability Reporting Standards", provider: "Global Reporting Initiative", level: "intermediate", cost: "paid", costNote: "~$700", timeCommitment: "30-40 hours", description: "Industry-standard ESG and sustainability reporting framework certification.", careerPaths: ["esg-reporting", "environmental-consulting"] },
   { id: "sasb-fsa", name: "FSA Credential", provider: "IFRS / SASB", level: "advanced", cost: "paid", costNote: "~$1,500", timeCommitment: "100+ hours", description: "Fundamentals of Sustainability Accounting for investors and ESG analysts.", careerPaths: ["esg-reporting", "carbon-markets"] },
   { id: "tcfd-foundation", name: "TCFD Foundation Course", provider: "CFA Institute", level: "intermediate", cost: "freemium", timeCommitment: "10-15 hours", description: "Task Force on Climate-related Financial Disclosures essentials.", careerPaths: ["esg-reporting", "carbon-markets"] },
-  { id: "ghg-protocol", name: "GHG Protocol Corporate Standard", provider: "WRI / WBCSD", level: "beginner", cost: "free", timeCommitment: "6-10 hours", description: "Foundational standard for measuring corporate Scope 1, 2 and 3 emissions.", careerPaths: ["esg-reporting", "sustainable-supply-chain", "sustainability-data"] },
   { id: "cdp-disclosure", name: "CDP Disclosure Training", provider: "CDP", level: "beginner", cost: "free", timeCommitment: "4-6 hours", description: "Learn to complete corporate climate disclosure questionnaires.", careerPaths: ["esg-reporting"] },
   { id: "leed-ga", name: "LEED Green Associate", provider: "USGBC", level: "beginner", cost: "paid", costNote: "~$250", timeCommitment: "40 hours", description: "Foundational green building credential, widely recognized.", careerPaths: ["green-building"] },
   { id: "leed-ap", name: "LEED AP BD+C", provider: "USGBC", level: "advanced", cost: "paid", costNote: "~$350", timeCommitment: "80+ hours", description: "Advanced green building design and construction credential.", careerPaths: ["green-building"] },
@@ -118,7 +120,7 @@ export const certifications: Certification[] = [
   { id: "carbon-literacy", name: "Carbon Literacy Project", provider: "Carbon Literacy Trust", level: "beginner", cost: "freemium", timeCommitment: "8 hours", description: "Foundational climate science and action literacy.", careerPaths: ["climate-communications", "climate-policy", "climate-education"] },
   { id: "vcmi-claims", name: "VCMI Claims Code Training", provider: "VCMI", level: "advanced", cost: "free", timeCommitment: "10 hours", description: "Voluntary carbon market claims standards and integrity.", careerPaths: ["carbon-markets"] },
   { id: "icroa-fund", name: "ICROA Carbon Markets Fundamentals", provider: "ICROA", level: "intermediate", cost: "paid", costNote: "~$400", timeCommitment: "25 hours", description: "Voluntary carbon markets, project types, and standards.", careerPaths: ["carbon-markets"] },
-  { id: "cfa-esg", name: "CFA ESG Certificate", provider: "CFA Institute", level: "intermediate", cost: "paid", costNote: "~$700", timeCommitment: "130 hours", description: "ESG investing integration for finance professionals.", careerPaths: ["carbon-markets", "esg-reporting"] },
+  { id: "cfa-esg", name: "Sustainable Investing Certificate", provider: "CFA Institute", level: "intermediate", cost: "paid", costNote: "$890", timeCommitment: "100+ hours", description: "CFA Institute certificate in sustainable investing, formerly the ESG Investing certificate.", careerPaths: ["carbon-markets", "esg-reporting"], url: "https://www.cfainstitute.org/programs/sustainable-investing-certificate/exam-info" },
   { id: "nebim", name: "PRI Academy: ESG Investing Foundations", provider: "PRI", level: "beginner", cost: "paid", costNote: "~$500", timeCommitment: "10 hours", description: "Principles of responsible investment for new ESG investors.", careerPaths: ["carbon-markets", "esg-reporting"] },
   { id: "google-da", name: "Google Data Analytics Certificate", provider: "Coursera / Google", level: "beginner", cost: "paid", costNote: "~$49/mo", timeCommitment: "6 months", description: "Foundational data analysis with spreadsheets, SQL, R, and Tableau.", careerPaths: ["sustainability-data", "esg-reporting", "carbon-markets"] },
   { id: "powerbi-mc", name: "Microsoft PL-300: Power BI Data Analyst", provider: "Microsoft", level: "intermediate", cost: "paid", costNote: "~$165 exam", timeCommitment: "40-60 hours", description: "Industry-standard BI tool certification.", careerPaths: ["sustainability-data", "esg-reporting"] },
@@ -147,13 +149,16 @@ export const certifications: Certification[] = [
   { id: "unccl-net-zero-101", name: "Net Zero 101: What, Why and How", provider: "UN CC:Learn", level: "beginner", cost: "free", timeCommitment: "4-6 hours", description: "Free UN certified course explaining net zero targets and how organisations deliver them.", careerPaths: ["esg-reporting", "carbon-markets", "climate-policy"], url: "https://unccelearn.org/course/view.php?id=185&lang=en&page=overview" },
   { id: "unccl-sustainable-finance", name: "Introduction to Sustainable Finance", provider: "UN CC:Learn", level: "beginner", cost: "free", timeCommitment: "6 hours", description: "Free UN certified introduction to green bonds, climate finance and sustainable investment.", careerPaths: ["carbon-markets", "esg-reporting", "grant-writing-mobilization"], url: "https://unccelearn.org/course/view.php?id=139&lang=en&page=overview" },
   { id: "unccl-green-fiscal", name: "Green Fiscal Policy", provider: "UN CC:Learn", level: "intermediate", cost: "free", timeCommitment: "8 hours", description: "Free UN certified course on carbon pricing, subsidy reform and green budgeting.", careerPaths: ["climate-policy", "carbon-markets"], url: "https://unccelearn.org/course/view.php?id=112&lang=en&page=overview" },
+  { id: "edge-expert", name: "EDGE Expert", provider: "IFC / GBCI", level: "intermediate", cost: "paid", costNote: "$150 training + $100 exam", timeCommitment: "Self-paced training + exam", description: "Green building credential from the IFC, focused on emerging markets.", careerPaths: ["green-building"], url: "https://edgebuildings.com/online-training" },
+  { id: "garp-scr", name: "Sustainability and Climate Risk (SCR)", provider: "GARP", level: "advanced", cost: "paid", costNote: "$650–$750", timeCommitment: "100-150 hours", description: "Certificate in climate risk and sustainability for finance and risk professionals.", careerPaths: ["carbon-markets", "esg-reporting"], url: "https://www.garp.org/scr" },
+  { id: "aws-credential", name: "AWS Professional Credential", provider: "Alliance for Water Stewardship", level: "intermediate", cost: "paid", costNote: "training + annual fee", timeCommitment: "Training + 3-year commitment", description: "Water stewardship credential for people who pass the AWS Standard System Training.", careerPaths: ["water-ocean"], url: "https://a4ws.org/training/professional-credentialing-system/" },
 ];
 
 
 
 // --- Resources ---------------------------------------------------------------
 export const resources: Resource[] = [
-  { id: "r1", title: "Sustainability Reporting Foundations", type: "course", provider: "Coursera", description: "Free intro course on GRI/SASB/ISSB frameworks.", careerPaths: ["esg-reporting"], cost: "free", url: "https://www.coursera.org/learn/sustainability-reporting" },
+  { id: "r1", title: "Sustainability Reporting: From Regulation to Implementation", type: "course", provider: "University of Illinois (Coursera)", description: "Intermediate course on sustainability reporting rules and practice. The certificate is paid.", careerPaths: ["esg-reporting"], cost: "freemium", url: "https://www.coursera.org/learn/sustainability-reporting-from-regulation-to-implementation" },
   { id: "r2", title: "Project Drawdown", type: "guide", provider: "Drawdown", description: "Comprehensive guide to climate solutions ranked by impact.", careerPaths: ["climate-policy", "renewable-energy"], cost: "free", url: "https://drawdown.org/solutions" },
   { id: "r3", title: "Outrage + Optimism", type: "podcast", provider: "Global Optimism", description: "Leading climate podcast hosted by Christiana Figueres.", careerPaths: ["climate-policy", "climate-communications"], cost: "free", url: "https://www.outrageandoptimism.org/" },
   { id: "r4", title: "A Matter of Degrees", type: "podcast", provider: "Dr. Leah Stokes & Dr. Katharine Wilkinson", description: "Bite-sized climate science and policy explainers.", careerPaths: ["climate-communications", "climate-education"], cost: "free", url: "https://www.degreespod.com/" },
@@ -161,7 +166,6 @@ export const resources: Resource[] = [
   { id: "r6", title: "Drawdown (Book)", type: "book", provider: "Paul Hawken", description: "100 solutions to reverse global warming.", careerPaths: ["climate-policy", "renewable-energy", "circular-economy"], cost: "paid", url: "https://drawdown.org/the-book" },
   { id: "r7", title: "Cradle to Cradle", type: "book", provider: "McDonough & Braungart", description: "Foundational circular economy text.", careerPaths: ["circular-economy"], cost: "paid", url: "https://mcdonough.com/cradle-to-cradle/" },
   { id: "r8", title: "Terra.do Climate Change: Learning for Action", type: "fellowship", provider: "Terra.do", description: "12-week climate change fellowship for career switchers.", careerPaths: ["climate-policy", "renewable-energy", "esg-reporting"], cost: "paid", url: "https://www.terra.do/climate-change-learning-for-action-bootcamp/" },
-  { id: "r9", title: "On Deck Climate Tech", type: "fellowship", provider: "On Deck", description: "Community-based climate tech fellowship.", careerPaths: ["renewable-energy", "sustainability-data"], cost: "paid", url: "https://www.beondeck.com/climate-tech" },
   { id: "r10", title: "Work on Climate Slack", type: "community", provider: "Work on Climate", description: "Active community for climate career switchers.", careerPaths: ["climate-policy", "renewable-energy", "esg-reporting"], cost: "free", url: "https://workonclimate.org/" },
   { id: "r11", title: "ClimateBase Jobs", type: "community", provider: "ClimateBase", description: "Largest climate jobs board and community.", careerPaths: ["climate-policy", "renewable-energy", "sustainability-data"], cost: "free", url: "https://climatebase.org/" },
   { id: "r12", title: "GHG Protocol Standards", type: "guide", provider: "WRI", description: "Authoritative GHG accounting standards and guidance.", careerPaths: ["esg-reporting", "sustainable-supply-chain", "sustainability-data"], cost: "free", url: "https://ghgprotocol.org/standards" },
@@ -182,14 +186,14 @@ export const resources: Resource[] = [
   { id: "r25", title: "Sustainable Cities", type: "course", provider: "SDG Academy (edX)", description: "How urban planning, transport and infrastructure can deliver low-carbon, equitable cities.", careerPaths: ["green-building", "community-sustainability"], cost: "free", url: "https://www.edx.org/learn/sustainability/sdg-academy-sustainable-cities" },
   { id: "r26", title: "Conservation of Biodiversity (NPTEL)", type: "course", provider: "NPTEL / IIT", description: "Comprehensive university course on biodiversity, ecosystems and conservation strategies.", careerPaths: ["biodiversity-conservation"], cost: "free", url: "https://onlinecourses.nptel.ac.in/noc23_bt23/preview" },
   { id: "r27", title: "Wildlife Conservation", type: "course", provider: "American Museum of Natural History (Coursera)", description: "Free course on conservation biology, threats to wildlife and protected-area management.", careerPaths: ["biodiversity-conservation"], cost: "free", url: "https://www.coursera.org/learn/wildlife-conservation" },
-  { id: "r28", title: "Marine & Ocean Conservation Specialization", type: "course", provider: "Duke University (Coursera)", description: "Ocean ecosystems, fisheries, plastics and marine protected areas.", careerPaths: ["water-ocean", "biodiversity-conservation"], cost: "freemium", url: "https://www.coursera.org/learn/oceanography" },
+  { id: "r28", title: "Oceanography: A Key to Better Understand Our World", type: "course", provider: "Universitat de Barcelona (Coursera)", description: "Introduction to how the ocean works and why it matters.", careerPaths: ["water-ocean"], cost: "freemium", url: "https://www.coursera.org/learn/oceanography" },
   { id: "r29", title: "FAO elearning Academy", type: "course", provider: "Food and Agriculture Organization (UN)", description: "Hundreds of free UN courses on food systems, climate-smart agriculture, forestry and land use.", careerPaths: ["community-sustainability", "biodiversity-conservation"], cost: "free", url: "https://elearning.fao.org/" },
   { id: "r30", title: "Renewable Energy and Green Building Entrepreneurship", type: "course", provider: "Duke University (Coursera)", description: "Business and technical foundations of renewables and sustainable buildings.", careerPaths: ["renewable-energy", "green-building"], cost: "freemium", url: "https://www.coursera.org/learn/green-building-entrepreneur" },
   { id: "r31", title: "Energy Within Environmental Constraints", type: "course", provider: "Harvard University (edX)", description: "Rigorous look at the energy system and the climate constraints shaping its transformation.", careerPaths: ["renewable-energy", "climate-policy"], cost: "free", url: "https://www.edx.org/learn/energy/harvard-university-energy-within-environmental-constraints" },
   { id: "r32", title: "Circular Economy: An Introduction", type: "course", provider: "TU Delft (edX)", description: "Foundational course on circular business models, design and material flows.", careerPaths: ["circular-economy", "sustainable-fashion", "sustainable-supply-chain"], cost: "free", url: "https://www.edx.org/learn/sustainability/delft-university-of-technology-circular-economy-an-introduction" },
   { id: "r33", title: "Sustainable Fashion", type: "course", provider: "Copenhagen Business School (Coursera)", description: "Industry-leading course on sustainability challenges and solutions in fashion.", careerPaths: ["sustainable-fashion", "circular-economy"], cost: "free", url: "https://www.coursera.org/learn/sustainable-fashion" },
   { id: "r34", title: "Business Sustainability Management", type: "course", provider: "University of Cambridge Institute for Sustainability Leadership", description: "Practical 8-week course on embedding sustainability into business strategy.", careerPaths: ["esg-reporting", "environmental-consulting"], cost: "paid", url: "https://www.cisl.cam.ac.uk/education/online-courses/business-sustainability-management" },
-  { id: "r35", title: "ESG Investing Certificate", type: "course", provider: "CFA Institute", description: "Globally recognized credential covering ESG integration in investment analysis.", careerPaths: ["carbon-markets", "esg-reporting"], cost: "paid", url: "https://www.cfainstitute.org/programs/cfa-institute-certificate-in-esg-investing" },
+  { id: "r35", title: "Sustainable Investing Certificate", type: "course", provider: "CFA Institute", description: "CFA Institute certificate on integrating sustainability into investment analysis.", careerPaths: ["carbon-markets", "esg-reporting"], cost: "paid", url: "https://www.cfainstitute.org/programs/sustainable-investing-certificate/exam-info" },
   { id: "r36", title: "Climate Change: From Learning to Action", type: "course", provider: "UN CC:Learn", description: "UN flagship course on translating climate knowledge into action across sectors.", careerPaths: ["climate-policy", "climate-education", "esg-reporting"], cost: "free", url: "https://unccelearn.org/course/view.php?id=43" },
   { id: "r37", title: "Human Rights, Human Wrongs", type: "course", provider: "UN OHCHR / SDG Academy", description: "Connects human rights to environmental justice and the sustainability agenda.", careerPaths: ["community-sustainability", "climate-policy"], cost: "free", url: "https://sdgacademy.org/course/human-rights-human-wrongs/" },
 
@@ -290,13 +294,27 @@ export const resources: Resource[] = [
   { id: "r109", title: "Fundamental Principles of Official Statistics (FPOS) and their Relevance for Policymakers", type: "course", provider: "UNITAR", description: "Free UN course on why trustworthy official statistics matter for policymaking.", careerPaths: ["climate-policy", "research-knowledge-management"], cost: "free", url: "https://statistics.unsdglearn.org/courses/fundamental-principles-of-official-statistics-fpos-and-their-relevance-for-policymakers/" },
   { id: "r110", title: "Strengthening Climate Adaptation and Resilience", type: "course", provider: "UNITAR", description: "Free UN course on planning and delivering climate adaptation and resilience programmes.", careerPaths: ["climate-policy", "community-sustainability", "biodiversity-conservation"], cost: "free", url: "https://www.unsdglearn.org/courses/strengthening-climate-adaptation-and-resilience/" },
   { id: "r111", title: "Understanding Data and Statistics Better — for More Effective SDG Decision Making", type: "course", provider: "UNITAR", description: "Free UN course on interpreting data and statistics for smarter SDG decisions.", careerPaths: ["sustainability-data", "esg-reporting", "research-knowledge-management"], cost: "free", url: "https://www.unsdglearn.org/courses/understanding-data-and-statistics-better-for-more-effective-sdg-decision-making/" },
+  { id: "r112", title: "IFRS Sustainability e-learning (IFRS S1 and S2)", type: "course", provider: "IFRS Foundation", description: "Four free self-paced modules on the global sustainability disclosure standards, with a certificate for each module.", careerPaths: ["esg-reporting"], cost: "free", url: "https://www.ifrs.org/sustainability/knowledge-hub/courses/" },
+  { id: "r113", title: "TNFD Learning Lab", type: "course", provider: "Taskforce on Nature-related Financial Disclosures", description: "Nine free modules on assessing and disclosing nature-related risks. No certificate.", careerPaths: ["biodiversity-conservation", "esg-reporting"], cost: "free", url: "https://tnfd.global/knowledge-hub/learning-lab-landing/" },
+  { id: "r114", title: "EFRAG ESRS Knowledge Hub", type: "guide", provider: "EFRAG", description: "Interactive reference for the European Sustainability Reporting Standards, including the 2026 revised version. Free starter plan.", careerPaths: ["esg-reporting"], cost: "freemium", url: "https://knowledgehub.efrag.org/" },
+  { id: "r115", title: "LCA Beginner Course", type: "course", provider: "Ecochain", description: "Free 3-hour introduction to Life Cycle Assessment, with a certificate of completion.", careerPaths: ["circular-economy", "sustainable-supply-chain"], cost: "free", url: "https://academy.ecochain.com/course/lca-beginner-course" },
+  { id: "r116", title: "Life Cycle Assessment", type: "course", provider: "University of Michigan (Coursera)", description: "Intermediate course of about 36 hours on measuring a product's environmental impact.", careerPaths: ["circular-economy", "sustainable-supply-chain"], url: "https://online.umich.edu/courses/life-cycle-assessment" },
+  { id: "r117", title: "Designing MRV Systems for Entity-Level GHG Emissions", type: "course", provider: "World Bank / GHG Protocol", description: "Free self-paced course on measuring, reporting and verifying greenhouse gas emissions. No certificate.", careerPaths: ["carbon-markets", "sustainability-data"], cost: "free", url: "https://www.worldbank.org/en/olc/course/36602" },
+  { id: "r118", title: "Scaling Climate Finance", type: "course", provider: "UN CC:Learn", description: "Self-paced UN course of about 7 hours. The certificate costs $30.", careerPaths: ["carbon-markets", "grant-writing-mobilization"], cost: "freemium", url: "https://unccelearn.org/course/view.php?id=205&page=overview" },
+  { id: "r119", title: "Carbon Border Adjustment Mechanism (CBAM) e-learning", type: "course", provider: "European Commission", description: "Modules on the EU carbon border rules for cement, aluminium, fertilisers, iron and steel, hydrogen and electricity.", careerPaths: ["sustainable-supply-chain", "carbon-markets"], url: "https://customs-taxation.learning.europa.eu/local/mvpdgtaxud/pages/spots/view.php?key=44" },
+  { id: "r120", title: "AI and Climate Change", type: "course", provider: "DeepLearning.AI (Coursera)", description: "Beginner course of about 20 hours on using AI in climate work. The certificate is paid.", careerPaths: ["sustainability-data"], cost: "freemium", url: "https://www.coursera.org/learn/ai-and-climate-change" },
+  { id: "r121", title: "Managing Environmental and Social Performance", type: "course", provider: "International Finance Corporation (IFC)", description: "One-hour foundation course on managing environmental and social risks in projects.", careerPaths: ["environmental-consulting"], url: "https://academy.worldbank.org/en/planet/environment/managing-environmental-and-social-performance" },
+  { id: "r122", title: "E-Learning Course on Distributed Photovoltaics", type: "course", provider: "World Bank", description: "Self-paced course on distributed solar, covering energy access, regulation and financing.", careerPaths: ["renewable-energy"], url: "https://www.worldbank.org/en/olc/course/83378" },
+  { id: "r123", title: "Energy University", type: "course", provider: "Schneider Electric", description: "Free self-paced energy efficiency courses for buildings, industry and data centres.", careerPaths: ["renewable-energy", "green-building"], cost: "free", url: "https://www.se.com/au/en/work/services/training/energy-university/energy-university-free-online-training" },
+  { id: "r124", title: "GHG Protocol Corporate Standard webinar", type: "course", provider: "GHG Protocol", description: "Free recorded introduction to measuring corporate emissions. No certificate.", careerPaths: ["esg-reporting", "sustainable-supply-chain", "sustainability-data", "environmental-consulting"], cost: "free", url: "https://ghgprotocol.org/online-training" },
+  { id: "r125", title: "beVisioneers: The Mercedes-Benz Fellowship", type: "fellowship", provider: "The DO School / Mercedes-Benz", description: "12 months of training and mentoring for environmental innovators aged 18 to 28, with project scholarships of up to €15,000. Open to residents of selected countries, including Kenya, Rwanda, South Africa, Tanzania, Uganda and Zimbabwe.", careerPaths: ["climate-policy", "community-sustainability", "climate-education"], cost: "free", url: "https://applications.bevisioneers.world/courses/course/11-bevisioneers-mercedes-benz-fellowship", deadline: "2027-01-31" },
 ];
 
 
 
 // --- Skills library -----------------------------------------------------------
 export const skills: Skill[] = [
-  { slug: "ghg-accounting", name: "GHG Accounting (Scope 1, 2, 3)", category: "esg-reporting", kind: "technical", whatItIs: "Quantifying an organization's greenhouse gas emissions across direct operations, purchased energy, and value chain.", whyItMatters: "Foundation for every climate target, disclosure, and carbon strategy.", careerPaths: ["esg-reporting", "sustainable-supply-chain", "sustainability-data"], beginnerResources: ["r12", "ghg-protocol"] },
+  { slug: "ghg-accounting", name: "GHG Accounting (Scope 1, 2, 3)", category: "esg-reporting", kind: "technical", whatItIs: "Quantifying an organization's greenhouse gas emissions across direct operations, purchased energy, and value chain.", whyItMatters: "Foundation for every climate target, disclosure, and carbon strategy.", careerPaths: ["esg-reporting", "sustainable-supply-chain", "sustainability-data"], beginnerResources: ["r12", "r124"] },
   { slug: "esg-frameworks", name: "ESG Reporting Frameworks (GRI, ISSB, CSRD)", category: "esg-reporting", kind: "technical", whatItIs: "Standards and frameworks that structure corporate sustainability disclosures.", whyItMatters: "Mandatory or expected reporting for most large companies globally.", careerPaths: ["esg-reporting"], beginnerResources: ["r1", "gri-cert"] },
   { slug: "materiality", name: "Materiality Assessment", category: "esg-reporting", kind: "soft", whatItIs: "Process to identify the ESG topics most important to a business and its stakeholders.", whyItMatters: "Anchors a credible sustainability strategy and report.", careerPaths: ["esg-reporting", "environmental-consulting"], beginnerResources: ["r1"] },
   { slug: "climate-finance", name: "Climate Finance Analysis", category: "climate-finance", kind: "technical", whatItIs: "Evaluating capital flows toward climate solutions, including blended finance and green bonds.", whyItMatters: "Unlocks the trillions needed for the transition.", careerPaths: ["carbon-markets"], beginnerResources: ["nebim"] },
@@ -336,6 +354,13 @@ export const skills: Skill[] = [
   { slug: "donor-research", name: "Donor & Funder Research", category: "fundraising", kind: "technical", whatItIs: "Identifying and qualifying the right funders for a project or organization.", whyItMatters: "Great proposals still fail when sent to the wrong funder.", careerPaths: ["grant-writing-mobilization"], beginnerResources: ["r82", "r84"] },
   { slug: "climate-finance-access", name: "Climate Finance Access (GCF, GEF, AF)", category: "fundraising", kind: "technical", whatItIs: "Navigating the requirements of major multilateral climate funds.", whyItMatters: "Where the largest climate resource flows are — but hardest to access without expertise.", careerPaths: ["grant-writing-mobilization", "climate-policy"], beginnerResources: ["gcf-readiness", "r83"] },
 
+  { slug: "ai-sustainability", name: "AI for Sustainability Work", category: "data-analytics", kind: "technical", whatItIs: "Using AI tools to analyze climate data, speed up research and improve reporting.", whyItMatters: "Green workers are adding AI skills quickly, and employers increasingly value the combination.", careerPaths: ["sustainability-data", "esg-reporting"], beginnerResources: ["r120"] },
+  { slug: "energy-management", name: "Energy Management & Efficiency", category: "renewable-energy", kind: "technical", whatItIs: "Finding and cutting energy waste in buildings, industry and data centres.", whyItMatters: "It lowers costs and emissions at the same time.", careerPaths: ["renewable-energy", "green-building"], beginnerResources: ["r123"] },
+  { slug: "climate-risk", name: "Climate Risk Analysis", category: "climate-finance", kind: "technical", whatItIs: "Assessing how physical climate impacts and the transition to net zero affect an organization.", whyItMatters: "Lenders, investors and reporting standards now ask for it.", careerPaths: ["carbon-markets", "esg-reporting"], beginnerResources: ["r112", "garp-scr"] },
+  { slug: "mrv", name: "Measurement, Reporting & Verification (MRV)", category: "carbon-markets", kind: "technical", whatItIs: "Measuring emissions or reductions, reporting them and having them independently checked.", whyItMatters: "Carbon credits and climate targets depend on trusted numbers.", careerPaths: ["carbon-markets", "sustainability-data"], beginnerResources: ["r117"] },
+  { slug: "esia", name: "Environmental & Social Impact Assessment", category: "impact-measurement", kind: "technical", whatItIs: "Predicting a project's effects on people and nature, and planning how to manage them.", whyItMatters: "Many large projects need one before they can get permits or finance.", careerPaths: ["environmental-consulting", "community-sustainability"], beginnerResources: ["r121"] },
+  { slug: "water-stewardship", name: "Water Stewardship", category: "water", kind: "technical", whatItIs: "Managing water use fairly and sustainably at a site and across its catchment.", whyItMatters: "Water scarcity is a growing risk for communities and companies.", careerPaths: ["water-ocean"], beginnerResources: ["aws-credential"] },
+  { slug: "cbam", name: "Carbon Border Rules (CBAM)", category: "supply-chain", kind: "technical", whatItIs: "Understanding the EU rules that put a carbon cost on certain imported goods.", whyItMatters: "Exporters to the EU need emissions data for the goods covered.", careerPaths: ["sustainable-supply-chain", "carbon-markets"], beginnerResources: ["r119"] },
 ];
 
 // --- Career paths v2 ----------------------------------------------------------
@@ -382,9 +407,9 @@ export const careerPathsV2: CareerPathV2[] = [
     },
     ["Excel", "Power BI", "Tableau", "Workiva", "Watershed", "Persefoni", "GHG Protocol toolkit"],
     {
-      beginner: ["ghg-protocol", "cdp-disclosure"],
+      beginner: ["cdp-disclosure"],
       intermediate: ["gri-cert", "tcfd-foundation", "chmm"],
-      advanced: ["sasb-fsa", "issp-csp", "cfa-esg"],
+      advanced: ["sasb-fsa", "issp-csp", "cfa-esg", "garp-scr"],
     },
     [
       { title: "Build a sample sustainability report", description: "Pick a public company and reproduce a 20-page sustainability report using GRI Standards." },
@@ -484,7 +509,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Investor communication"], technical: ["Project finance structuring", "Blended finance", "TCFD/ISSB"] },
     },
     ["Excel", "Bloomberg / Refinitiv", "Sylvera", "Verra Registry", "Carbon market data platforms"],
-    { beginner: ["nebim"], intermediate: ["icroa-fund", "cfa-esg", "tcfd-foundation"], advanced: ["sasb-fsa", "vcmi-claims"] },
+    { beginner: ["nebim"], intermediate: ["icroa-fund", "cfa-esg", "tcfd-foundation"], advanced: ["sasb-fsa", "vcmi-claims", "garp-scr"] },
     [
       { title: "Carbon credit deep-dive", description: "Analyze a specific carbon project (REDD+ or DAC) and write an investor memo." },
       { title: "Green bond comparison", description: "Compare 3 green bonds and assess their alignment with the Green Bond Principles." },
@@ -550,7 +575,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Technical leadership"], technical: ["ML / forecasting", "Data architecture", "Carbon software platforms"] },
     },
     ["Excel", "SQL", "Python", "Power BI", "Tableau", "Watershed", "Persefoni", "dbt", "Snowflake"],
-    { beginner: ["ghg-protocol", "google-da"], intermediate: ["powerbi-mc"], advanced: [] },
+    { beginner: ["google-da"], intermediate: ["powerbi-mc"], advanced: [] },
     [
       { title: "ESG data pipeline", description: "Build a small pipeline ingesting emissions data and producing a dashboard." },
       { title: "Open climate dataset analysis", description: "Analyze a public dataset (e.g. EDGAR or Climate TRACE) and publish insights." },
@@ -583,7 +608,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Strategic sourcing"], technical: ["Supply chain mapping platforms", "Audit & assurance"] },
     },
     ["Excel", "EcoVadis", "CDP Supply Chain", "SAP Ariba", "Sourcemap", "Power BI"],
-    { beginner: ["ghg-protocol"], intermediate: ["cipsx", "gri-cert"], advanced: [] },
+    { beginner: ["circular-elen"], intermediate: ["cipsx", "gri-cert"], advanced: [] },
     [
       { title: "Supplier engagement plan", description: "Design a tiered engagement plan for a 200-supplier portfolio." },
       { title: "Scope 3 spend analysis", description: "Build a spend-based Scope 3 estimate and identify hotspots." },
@@ -682,7 +707,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Project leadership"], technical: ["Net-zero retrofit", "Climate resilience"] },
     },
     ["AutoCAD", "Revit", "EnergyPlus", "One Click LCA", "IES VE", "QGIS"],
-    { beginner: ["leed-ga"], intermediate: ["well-ap"], advanced: ["leed-ap"] },
+    { beginner: ["leed-ga"], intermediate: ["well-ap", "edge-expert"], advanced: ["leed-ap"] },
     [
       { title: "LEED Green Associate study plan", description: "Create and execute a 6-week LEED GA study plan." },
       { title: "Net-zero retrofit concept", description: "Develop a high-level net-zero retrofit concept for a real building." },
@@ -715,7 +740,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Business development"], technical: ["Strategy frameworks", "Sector specialization"] },
     },
     ["Excel", "PowerPoint", "Power BI", "Carbon software", "GRI/SASB"],
-    { beginner: ["ghg-protocol", "carbon-literacy"], intermediate: ["gri-cert", "chmm"], advanced: ["issp-csp", "sasb-fsa"] },
+    { beginner: ["carbon-literacy"], intermediate: ["gri-cert", "chmm"], advanced: ["issp-csp", "sasb-fsa"] },
     [
       { title: "Sustainability strategy deck", description: "Build a 15-slide sustainability strategy for a mock client." },
       { title: "Net-zero roadmap", description: "Draft a net-zero roadmap for a mid-sized company." },
@@ -880,7 +905,7 @@ export const careerPathsV2: CareerPathV2[] = [
       advanced: { soft: ["Research leadership"], technical: ["Mixed-methods design", "Peer-review publishing", "Knowledge platform architecture"] },
     },
     ["Excel", "Zotero", "NVivo", "R / Stata / SPSS", "Notion", "Airtable", "Power BI"],
-    { beginner: ["carbon-literacy", "ghg-protocol"], intermediate: ["gri-cert"], advanced: ["issp-csp"] },
+    { beginner: ["carbon-literacy"], intermediate: ["gri-cert"], advanced: ["issp-csp"] },
     [
       { title: "Policy brief", description: "Write a 4-page evidence-based brief on a climate or sustainability topic." },
       { title: "Literature synthesis", description: "Produce a synthesis of the last 10 key papers on one sustainability question." },
