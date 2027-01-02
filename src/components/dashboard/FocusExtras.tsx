@@ -23,7 +23,7 @@ export function NextStepCard({ path }: { path: string }) {
       </p>
       <div className="mt-auto pt-6 flex flex-wrap gap-3">
         <a href={SPRINT_URL} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-primary-foreground text-primary px-5 py-2.5 text-sm font-bold">
-          Start self-paced ($20)
+          Start self-paced ($25)
         </a>
         <a href={SPRINT_URL} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-primary-foreground px-5 py-2.5 text-sm font-bold text-primary-foreground">
           Join the next Sprint cohort
