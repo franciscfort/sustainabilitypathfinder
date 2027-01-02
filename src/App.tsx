@@ -27,6 +27,7 @@ import AdminContent from "./pages/AdminContent";
 import Unsubscribe from "./pages/Unsubscribe";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CookieBanner } from "@/components/CookieBanner";
+import { SupportPopup } from "@/components/SupportPopup";
 import { MiniFooter } from "@/components/LegalLinks";
 
 const queryClient = new QueryClient();
@@ -64,6 +65,7 @@ const App = () => (
           <Route path="*" element={<><NotFound /><MiniFooter /></>} />
         </Routes>
         <CookieBanner />
+        <SupportPopup />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

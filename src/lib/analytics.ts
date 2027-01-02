@@ -4,6 +4,7 @@ const POSTHOG_KEY = "phc_CYS9xizYim9peDhgVCiSjJmbamsLgaUQ3xg83XtkRpHv";
 const POSTHOG_HOST = "https://us.i.posthog.com";
 export const CONSENT_KEY = "scp_cookie_consent";
 export type Consent = "accepted" | "essential";
+export const COOKIE_CONSENT_CHANGED_EVENT = "scp:cookie-consent-changed";
 
 let initialized = false;
 
@@ -28,6 +29,7 @@ export function setConsent(value: Consent) {
   } else if (initialized) {
     posthog.opt_out_capturing();
   }
+  window.dispatchEvent(new Event(COOKIE_CONSENT_CHANGED_EVENT));
 }
 
 /** Only call after the visitor accepted analytics. Anonymous, no recordings. */
